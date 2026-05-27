@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NISA投资模拟器</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{background:#F1F5F9;color:#0F172A;font-family:'Helvetica Neue','Hiragino Kaku Gothic ProN','Yu Gothic Medium','Yu Gothic',Arial,sans-serif;line-height:1.5}
+.app{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+
+/* Header */
+.hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
+.hd-title{font-size:18px;font-weight:700;letter-spacing:-.02em;color:#0F172A}
+.hd-sub{font-size:11px;color:#64748B;margin-top:3px}
+.hd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-wrap{display:flex;background:#E2E8F0;border-radius:8px;padding:2px;flex-shrink:0}
+.lang-btn{padding:5px 13px;border:none;border-radius:6px;background:transparent;font-size:12px;font-weight:500;color:#64748B;cursor:pointer;transition:all .15s}
+.lang-btn.on{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tb-action{padding:6px 12px;border:1.5px solid #E2E8F0;border-radius:8px;background:#fff;font-size:11px;font-weight:600;color:#0F172A;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s}
+.tb-action:hover{border-color:#4F46E5;color:#4F46E5}
+
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#94A3B8;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.sec-lbl small{font-size:10px;color:#94A3B8;font-weight:500;text-transform:none;letter-spacing:0}
+
+/* Fund cards */
+.funds-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.fund-card{background:#fff;border-radius:14px;border:1.5px solid #E2E8F0;padding:14px 16px;transition:border-color .15s,box-shadow .15s}
+.fund-card.on{border-color:var(--fc);box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 10%,transparent)}
+.fund-card.off{opacity:.5}
+.fund-hd{display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none}
+.fund-cb{width:18px;height:18px;margin-top:2px;accent-color:var(--fc);cursor:pointer;flex-shrink:0}
+.fund-hd-text{flex:1}
+.fund-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.05em;padding:2px 8px;border-radius:20px;background:var(--fc-l);color:var(--fc);margin-bottom:4px}
+.fund-name{font-size:12px;font-weight:600;color:#0F172A;line-height:1.4}
+
+.fund-body{margin-top:12px;padding-top:12px;border-top:1px dashed #E2E8F0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.il{font-size:10px;font-weight:600;color:#94A3B8;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+
+.amt-wrap{flex-shrink:0}
+.amt-row{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.amt-inp{width:62px;padding:6px 8px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:20px;font-weight:700;text-align:right;color:#0F172A;outline:none}
+.amt-inp::-webkit-outer-spin-button,.amt-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.amt-inp:focus{border-color:var(--fc)}
+.amt-unit{font-size:12px;color:#64748B;font-weight:500}
+.presets{display:flex;flex-wrap:wrap;gap:3px}
+.prs{padding:3px 8px;border:1px solid #E2E8F0;border-radius:20px;background:#F8FAFC;font-size:10px;color:#64748B;cursor:pointer;transition:all .12s}
+.prs:hover,.prs.on{border-color:var(--fc);color:var(--fc);background:var(--fc-l)}
+
+.rate-wrap{flex:1;min-width:160px}
+.rate-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rate-sl{flex:1;accent-color:var(--fc);cursor:pointer;height:4px}
+.rate-val{font-size:20px;font-weight:700;color:var(--fc);min-width:48px;text-align:right}
+.rate-prs{display:flex;gap:3px;flex-wrap:wrap}
+.rprs{padding:3px 8px;border:1px solid #E2E8F0;border-radius:20px;background:#F8FAFC;font-size:10px;color:#64748B;cursor:pointer;transition:all .12s}
+.rprs:hover,.rprs.on{border-color:var(--fc);color:var(--fc);background:var(--fc-l)}
+
+.fund-extra{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding-top:10px;border-top:1px dashed #E2E8F0;width:100%}
+.fx-grp{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}
+.fx-lbl{font-size:10px;font-weight:600;color:#94A3B8;letter-spacing:.05em;text-transform:uppercase}
+.fx-row{display:flex;align-items:center;gap:6px}
+.fx-vol-sl{flex:1;height:4px;cursor:pointer}
+.fx-vol-val{font-size:13px;font-weight:700;color:#0F172A;min-width:36px;text-align:right}
+.quota-btn{padding:4px 10px;border:1.5px solid #E2E8F0;border-radius:18px;background:#F8FAFC;font-size:11px;color:#64748B;cursor:pointer;font-weight:500;transition:all .12s}
+.quota-btn.on{border-color:var(--fc);background:var(--fc-l);color:var(--fc);font-weight:700}
+.fx-info{font-size:10px;color:#64748B}
+.fx-info b{color:#0F172A;font-weight:600}
+.fx-warn{color:#EF4444;font-weight:600}
+.fx-eff{display:inline-block;font-size:9px;padding:1px 6px;border-radius:10px;background:#EEF2FF;color:#4F46E5;font-weight:700;margin-left:4px}
+
+/* Settings */
+.settings-card{background:#fff;border-radius:14px;border:1px solid #E2E8F0;padding:14px 18px;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:14px 1rem;align-items:center}
+.set-grp{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+.set-lbl{font-size:11px;color:#64748B;white-space:nowrap}
+.yr-sl{flex:1;accent-color:#4F46E5;cursor:pointer;min-width:60px}
+.yr-val{font-size:16px;font-weight:700;color:#4F46E5;min-width:42px;text-align:right;white-space:nowrap}
+.lump-inp{width:80px;padding:5px 8px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:14px;font-weight:600;text-align:right;color:#0F172A;outline:none}
+.lump-inp:focus{border-color:#4F46E5}
+
+.freq-wrap{display:flex;background:#E2E8F0;border-radius:8px;padding:2px;flex-shrink:0}
+.freq-btn{padding:5px 14px;border:none;border-radius:6px;background:transparent;font-size:12px;font-weight:600;color:#64748B;cursor:pointer;transition:all .15s}
+.freq-btn.on{background:#4F46E5;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+.sw-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.sw-inp{display:none}
+.sw-track{width:36px;height:20px;background:#CBD5E0;border-radius:22px;position:relative;transition:background .2s;flex-shrink:0;cursor:pointer}
+.sw-track::after{content:'';width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;left:3px;top:3px;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw-inp:checked~.sw-track{background:#4F46E5}
+.sw-inp:checked~.sw-track::after{transform:translateX(16px)}
+.sw-status{font-size:12px;font-weight:600}
+.sw-on{color:#4F46E5}
+.sw-off{color:#94A3B8}
+
+/* Options */
+.opts-card{background:#fff;border-radius:14px;border:1px solid #E2E8F0;margin-bottom:1rem;overflow:hidden}
+.opts-rows{display:flex;flex-direction:column}
+.opt-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-bottom:1px solid #F1F5F9}
+.opt-row:last-child{border-bottom:none}
+.opt-row.on{background:linear-gradient(90deg,rgba(79,70,229,0.04),rgba(124,58,237,0.02))}
+.opt-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:170px;flex-shrink:0}
+.opt-name{font-size:12px;font-weight:600;color:#0F172A}
+.opt-params{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opt-num{width:54px;padding:4px 6px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:13px;font-weight:600;text-align:right;color:#0F172A;outline:none;cursor:text}
+.opt-num:focus{border-color:#4F46E5}
+.opt-num:disabled{background:#F1F5F9;color:#94A3B8;cursor:not-allowed}
+.opt-num-off{background:#F8FAFC;color:#94A3B8;border-style:dashed}
+.opt-num-off:hover{border-color:#4F46E5;color:#0F172A}
+.opt-num-off:focus{background:#fff;color:#0F172A;border-style:solid}
+.opt-unit{font-size:11px;color:#64748B;white-space:nowrap}
+.opt-desc{font-size:10px;color:#94A3B8;flex:1;min-width:120px}
+
+/* Banner */
+.total-banner{background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:12px;padding:12px 18px;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;color:#fff;gap:1rem;flex-wrap:wrap}
+.tb-lbl{font-size:10px;opacity:.85;font-weight:500;margin-bottom:2px}
+.tb-val{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.tb-right{text-align:right;font-size:10px;opacity:.85;line-height:1.7}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:1rem}
+.stat{background:#fff;border-radius:12px;border:1px solid #E2E8F0;padding:14px}
+.stat.main{background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-color:#C7D2FE}
+.stat.tax{background:linear-gradient(135deg,#ECFDF5,#F0FDF4);border-color:#A7F3D0}
+.s-lbl{font-size:10px;color:#94A3B8;font-weight:500;margin-bottom:4px}
+.s-val{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#0F172A}
+.s-sub{font-size:10px;color:#64748B;margin-top:3px}
+.s-sub b{color:#0F172A;font-weight:600}
+.s-real{font-size:10px;color:#7C3AED;margin-top:2px;font-weight:500}
+.s-gain{font-size:11px;color:#059669;font-weight:600;margin-top:2px}
+
+.tax-note{font-size:10px;color:#EF4444;background:#FFF5F5;border:1px solid #FED7D7;border-radius:8px;padding:8px 12px;margin-bottom:1rem;line-height:1.6}
+.info-note{font-size:10px;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:8px 12px;margin-bottom:1rem;line-height:1.6}
+
+/* Breakdown */
+.bkd{background:#fff;border-radius:12px;border:1px solid #E2E8F0;padding:14px;margin-bottom:1rem}
+.bkd-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:10px}
+.bkd-row{display:flex;align-items:center;padding:8px;border-radius:8px;gap:8px;margin-bottom:4px}
+.bkd-row:last-child{margin-bottom:0}
+.bkd-row.total-row{background:#F8FAFC;border-top:1px solid #E2E8F0;margin-top:4px;padding-top:10px;margin-bottom:0}
+.bkd-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bkd-name{font-size:11px;font-weight:500;flex:1;color:#334155}
+.bkd-nisa{font-size:12px;font-weight:700;color:#0F172A}
+.bkd-tax{font-size:10px;color:#EF4444;margin-left:4px}
+.bkd-pct{font-size:10px;color:#94A3B8;margin-left:4px}
+
+/* Chart */
+.chart-box{background:#fff;border-radius:14px;border:1px solid #E2E8F0;padding:14px;margin-bottom:1rem}
+.chart-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px}
+.cl-item{display:flex;align-items:center;gap:5px;font-size:10px;color:#64748B}
+.cl-line{width:16px;height:2.5px;border-radius:2px}
+.chart-canvas-wrap{height:255px;position:relative}
+
+/* Foldable section */
+.fsec{background:#fff;border-radius:14px;border:1px solid #E2E8F0;margin-bottom:1rem;overflow:hidden}
+.fsec-head{padding:13px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s;user-select:none}
+.fsec-head:hover{background:#F8FAFC}
+.fsec-chev{font-size:11px;color:#64748B;transition:transform .2s;display:inline-block;width:12px}
+.fsec:not(.folded) .fsec-chev{transform:rotate(90deg)}
+.fsec-title{font-size:12px;font-weight:700;color:#0F172A;flex:1;letter-spacing:.02em}
+.fsec-meta{font-size:9.5px;color:#94A3B8;font-weight:500}
+.fsec-body{padding:0 16px 16px}
+.fsec.folded .fsec-body{display:none}
+
+/* Scenario table */
+.scen-wrap,.cmp-tbl-wrap,.yr-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.scen{width:100%;border-collapse:collapse;font-size:11.5px;min-width:460px}
+.scen th{padding:7px 10px;text-align:left;border-bottom:1.5px solid #E2E8F0;font-size:10px;font-weight:600;color:#94A3B8;letter-spacing:.05em;text-transform:uppercase}
+.scen th.r,.scen td.r{text-align:right;font-variant-numeric:tabular-nums}
+.scen td{padding:7px 10px;border-bottom:1px solid #F1F5F9;color:#0F172A}
+.scen tr:last-child td{border-bottom:none}
+.scen tr.curr-row{background:#EEF2FF}
+.scen tr.curr-row td{font-weight:600}
+.curr-badge{display:inline-block;font-size:9px;padding:1px 5px;border-radius:20px;background:#4F46E5;color:#fff;margin-left:4px;vertical-align:middle}
+.scen-rate{font-size:10px;color:#94A3B8}
+
+/* MC */
+.mc-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.mc-runs-lbl{font-size:10px;color:#94A3B8}
+.mc-runs-lbl b{color:#4F46E5;font-weight:700}
+.mc-loading{font-size:11px;color:#4F46E5;font-weight:600}
+.mc-rows{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.mc-row{padding:12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0}
+.mc-row.curr{background:#EEF2FF;border-color:#C7D2FE}
+.mc-row-hd{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.mc-freq-name{font-size:13px;font-weight:700;color:#0F172A}
+.mc-curr-badge{display:inline-block;font-size:9px;padding:1px 6px;border-radius:20px;background:#4F46E5;color:#fff;margin-left:6px;vertical-align:middle;font-weight:600}
+.mc-freq-sub{font-size:10px;color:#64748B}
+.mc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.mc-stat{padding:6px 8px;background:#fff;border-radius:6px;border:1px solid #E2E8F0}
+.mc-stat-lbl{font-size:9px;color:#94A3B8;font-weight:500;margin-bottom:1px}
+.mc-stat-val{font-size:12.5px;font-weight:700;color:#0F172A}
+.mc-stat-val.mid{color:#4F46E5}
+.mc-stat-val.bad{color:#EF4444}
+.mc-stat-val.good{color:#059669}
+.rb-wrap{position:relative;height:32px;margin-top:4px}
+.rb-axis{position:absolute;top:14px;left:0;right:0;height:4px;background:#E2E8F0;border-radius:4px}
+.rb-fill{position:absolute;top:11px;height:10px;background:linear-gradient(90deg,#FBA74E,#4F46E5,#10B981);border-radius:4px;opacity:.55}
+.rb-marker{position:absolute;top:6px;width:3px;height:20px;background:#0F172A;border-radius:2px}
+.rb-marker::after{content:attr(data-lbl);position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:9px;color:#0F172A;font-weight:600;white-space:nowrap;background:#fff;padding:0 3px}
+.rb-tick{position:absolute;top:24px;font-size:8px;color:#94A3B8;font-weight:500;white-space:nowrap}
+
+/* Goal seek */
+.gs-card{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.gs-inputs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1;min-width:200px}
+.gs-inputs label{font-size:11px;color:#64748B;display:flex;align-items:center;gap:5px}
+.gs-num{width:70px;padding:5px 8px;border:1.5px solid #E2E8F0;border-radius:7px;font-size:14px;font-weight:600;text-align:right;outline:none}
+.gs-num:focus{border-color:#4F46E5}
+.gs-sel{padding:5px 6px;border:1.5px solid #E2E8F0;border-radius:7px;font-size:12px;background:#fff;outline:none}
+.gs-result{flex:1;min-width:200px;text-align:right;padding:8px 12px;background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-radius:10px;border:1px solid #C7D2FE}
+.gs-r-lbl{font-size:10px;color:#64748B;font-weight:500}
+.gs-r-val{font-size:20px;font-weight:700;color:#4F46E5;letter-spacing:-.02em}
+.gs-r-sub{font-size:10px;color:#64748B;margin-top:2px}
+.gs-r-sub b{color:#059669;font-weight:700}
+.gs-r-sub b.warn{color:#EF4444}
+
+/* Withdrawal */
+.wd-inputs{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:12px;align-items:center}
+.wd-inputs label{font-size:11px;color:#64748B;display:flex;align-items:center;gap:5px}
+.wd-num{width:60px;padding:4px 7px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:13px;font-weight:600;text-align:right;outline:none}
+.wd-num:focus{border-color:#4F46E5}
+.wd-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.wd-stat{padding:10px 12px;background:#F8FAFC;border-radius:10px;border:1px solid #E2E8F0}
+.wd-stat-lbl{font-size:10px;color:#94A3B8;font-weight:500;margin-bottom:3px}
+.wd-stat-val{font-size:16px;font-weight:700;color:#0F172A}
+.wd-stat-val.alert{color:#EF4444}
+.wd-stat-val.ok{color:#059669}
+.wd-chart-wrap{height:180px;position:relative}
+
+/* Yearly detail table */
+.yr-tbl-wrap{max-height:400px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:8px}
+table.yr-tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:600px}
+.yr-tbl th{position:sticky;top:0;background:#F8FAFC;padding:6px 8px;text-align:right;border-bottom:1.5px solid #E2E8F0;font-size:9.5px;font-weight:600;color:#64748B;letter-spacing:.03em;z-index:1}
+.yr-tbl th:first-child{text-align:center}
+.yr-tbl td{padding:5px 8px;border-bottom:1px solid #F1F5F9;text-align:right;font-variant-numeric:tabular-nums;color:#0F172A}
+.yr-tbl td:first-child{text-align:center;font-weight:600;color:#64748B}
+.yr-tbl tr:hover td{background:#F8FAFC}
+
+/* Tornado / Sensitivity */
+.sens-rows{display:flex;flex-direction:column;gap:6px}
+.tor-row{display:flex;align-items:center;gap:8px}
+.tor-name{width:90px;font-size:11px;font-weight:600;color:#334155;text-align:right;flex-shrink:0}
+.tor-bars{flex:1;display:flex;height:22px;position:relative}
+.tor-bars::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#94A3B8}
+.tor-neg-area,.tor-pos-area{flex:1;display:flex;align-items:center;position:relative;overflow:hidden}
+.tor-neg-area{justify-content:flex-end}
+.tor-bar{height:18px;border-radius:3px;font-size:10px;color:#fff;font-weight:600;padding:0 6px;display:flex;align-items:center;white-space:nowrap}
+.tor-bar.neg{background:#EF4444;justify-content:flex-end}
+.tor-bar.pos{background:#10B981}
+.tor-lbl{font-size:10px;color:#64748B;width:50px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.sens-baseline{padding:8px 12px;background:#EEF2FF;border-radius:8px;font-size:11px;color:#4F46E5;font-weight:600;margin-bottom:10px;text-align:center}
+
+/* Backtest */
+.back-inputs{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:12px;align-items:center}
+.back-inputs label{font-size:11px;color:#64748B;display:flex;align-items:center;gap:5px}
+.back-result{padding:12px;background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border-radius:10px;border:1px solid #FDE68A;margin-bottom:12px}
+.back-r-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:8px}
+.back-stat{background:#fff;padding:8px 10px;border-radius:7px;border:1px solid #FCD34D}
+.back-r-note{font-size:10px;color:#92400E}
+.back-chart-wrap{height:200px;position:relative}
+
+/* Compare */
+.cmp-add-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.cmp-name{flex:1;min-width:140px;padding:6px 10px;border:1.5px solid #E2E8F0;border-radius:7px;font-size:13px;outline:none}
+.cmp-name:focus{border-color:#4F46E5}
+.cmp-btn{padding:6px 14px;border:none;border-radius:7px;background:#4F46E5;color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.cmp-btn:hover{opacity:.85}
+.cmp-empty{text-align:center;padding:1rem;color:#94A3B8;font-size:11px}
+table.cmp-tbl{width:100%;border-collapse:collapse;font-size:11.5px;min-width:500px}
+.cmp-tbl th{padding:7px 10px;text-align:right;border-bottom:1.5px solid #E2E8F0;font-size:10px;font-weight:600;color:#94A3B8}
+.cmp-tbl th:first-child{text-align:left}
+.cmp-tbl th.curr{color:#4F46E5;background:#EEF2FF}
+.cmp-tbl td{padding:6px 10px;border-bottom:1px solid #F1F5F9;color:#0F172A;text-align:right;font-variant-numeric:tabular-nums}
+.cmp-tbl td:first-child{text-align:left;font-weight:600;color:#334155;font-size:10.5px}
+.cmp-tbl td.curr{background:#EEF2FF;font-weight:600}
+.cmp-tbl tr:last-child td{border-bottom:none}
+.cmp-del{display:inline-block;margin-left:6px;color:#EF4444;cursor:pointer;font-size:11px;font-weight:700}
+.cmp-del:hover{color:#B91C1C}
+.cmp-load{display:inline-block;margin-left:4px;color:#4F46E5;cursor:pointer;font-size:10px;font-weight:600;text-decoration:underline}
+
+/* Stages */
+.stage-card{padding:12px;background:#F8FAFC;border-radius:10px;border:1.5px solid #E2E8F0;margin-bottom:8px;position:relative}
+.stage-card.init{background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-color:#C7D2FE}
+.stage-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.stage-name{font-size:12px;font-weight:700;color:#0F172A;background:#fff;padding:3px 10px;border-radius:14px;border:1px solid #E2E8F0}
+.stage-name.init{background:#4F46E5;color:#fff;border-color:#4F46E5}
+.stage-trig-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1}
+.stage-trig-radio{display:flex;align-items:center;gap:4px;font-size:11px;color:#334155;cursor:pointer}
+.stage-trig-radio input{accent-color:#4F46E5;cursor:pointer}
+.stage-trig-yrnum{width:50px;padding:3px 6px;border:1.5px solid #E2E8F0;border-radius:6px;font-size:12px;font-weight:600;text-align:right;outline:none}
+.stage-trig-yrnum:focus{border-color:#4F46E5}
+.stage-trig-yrnum:disabled{background:#E2E8F0;color:#94A3B8}
+.stage-del-btn{padding:3px 8px;border:1px solid #FCA5A5;background:#fff;color:#EF4444;border-radius:6px;font-size:10px;cursor:pointer;font-weight:600}
+.stage-del-btn:hover{background:#FEE2E2}
+.stage-funds{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.stage-fund-input{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid #E2E8F0;min-width:130px;flex:1}
+.stage-fund-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.stage-fund-name{font-size:10.5px;font-weight:600;color:#334155;flex:1}
+.stage-fund-amt{width:46px;padding:3px 6px;border:1px solid #E2E8F0;border-radius:5px;font-size:13px;font-weight:700;text-align:right;outline:none}
+.stage-fund-amt:focus{border-color:#4F46E5}
+.stage-add-btn{padding:8px 14px;border:1.5px dashed #C7D2FE;background:#EEF2FF;color:#4F46E5;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;width:100%;text-align:center;transition:all .15s}
+.stage-add-btn:hover{border-color:#4F46E5;background:#E0E7FF}
+.stage-add-btn:disabled{opacity:.4;cursor:not-allowed}
+.stage-note{font-size:10px;color:#94A3B8;margin-top:8px;line-height:1.6}
+.stage-stats{margin-top:8px;padding-top:8px;border-top:1px dashed #C7D2FE;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10.5px;color:#64748B;line-height:1.7}
+.stage-stats-lbl b{color:#0F172A;font-weight:700}
+.stage-stats .stage-fund-dot{width:7px;height:7px}
+
+/* Note */
+.note-box{font-size:10px;color:#94A3B8;line-height:1.9;padding:12px 16px;background:#fff;border-radius:10px;border:1px solid #E2E8F0}
+
+/* PE 显示行（基金卡片底部） */
+.pe-row{margin-top:10px;padding-top:10px;border-top:1px dashed #E2E8F0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:#0F172A;width:100%}
+.pe-row b{font-size:13px}
+.pe-btn{padding:3px 10px;border:1px solid #C7D2FE;background:#EEF2FF;color:#4F46E5;border-radius:14px;font-size:10px;font-weight:600;cursor:pointer;margin-left:auto;transition:all .15s}
+.pe-btn:hover{background:#E0E7FF;border-color:#4F46E5}
+.pe-btn:disabled{opacity:.5;cursor:wait}
+.pe-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap}
+.pe-detail{font-size:9px;color:#94A3B8;flex-basis:100%;line-height:1.5}
+.pe-detail b{font-weight:600;color:#475569;font-size:10px}
+
+/* FMP key 配置弹窗 */
+.fmp-modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.55);z-index:99998;display:flex;align-items:center;justify-content:center;padding:1rem}
+.fmp-modal{background:#fff;border-radius:14px;padding:22px 24px;width:480px;max-width:100%;box-shadow:0 12px 36px rgba(0,0,0,.25)}
+.fmp-modal h3{font-size:14px;font-weight:700;color:#0F172A;margin-bottom:10px}
+.fmp-modal p{font-size:11px;color:#64748B;line-height:1.6;margin-bottom:12px}
+.fmp-modal input{width:100%;padding:8px 12px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:13px;outline:none;margin-bottom:8px;font-family:monospace}
+.fmp-modal input:focus{border-color:#4F46E5}
+.fmp-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.fmp-actions button{padding:7px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none}
+.fmp-cancel{border:1.5px solid #E2E8F0 !important;background:#fff;color:#64748B}
+.fmp-ok{background:#4F46E5;color:#fff}
+.fmp-reset{background:#FEF3C7;color:#92400E;margin-right:auto}
+.no-fund{text-align:center;padding:2.5rem 1rem;color:#94A3B8;font-size:13px}
+
+/* Print */
+@media print {
+  body{background:#fff}
+  .lang-wrap,.hd-actions,.fsec-head{display:none !important}
+  .fsec.folded .fsec-body{display:block !important}
+  .fsec{break-inside:avoid;page-break-inside:avoid;border-color:#888 !important}
+  .app{max-width:none;padding:0}
+}
+
+@media(max-width:520px){
+  .fund-body{flex-direction:column}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .hd-title{font-size:15px}
+  .mc-stats{grid-template-columns:repeat(2,1fr)}
+  .wd-result-grid{grid-template-columns:1fr 1fr}
+  .tor-name{width:70px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hd">
+  <div>
+    <div class="hd-title" id="hd-title">NISA 投资模拟器 <span style="font-size:9px;color:#94A3B8;font-weight:500;letter-spacing:0;vertical-align:middle">v2.5</span></div>
+    <div class="hd-sub" id="hd-sub">综合分析 · 风险 · 通胀 · 汇率 · 税收 · 历史回测</div>
+  </div>
+  <div class="hd-actions">
+    <button class="tb-action" onclick="quickSaveSnap()" title="保存当前设置"><span style="color:#4F46E5">💾</span> <span id="lbl-quicksave">保存</span></button>
+    <button class="tb-action" onclick="openCompare()" title="比较保存的场景">📊 <span id="lbl-quickcmp">比较</span></button>
+    <button class="tb-action" onclick="openFmpKeyModal()" title="FMP API Key 配置"><span style="color:#4F46E5">⚙</span> <span id="lbl-apikey">API</span></button>
+    <button class="tb-action" onclick="doPrint()" title="打印PDF">📄 <span id="lbl-print">打印</span></button>
+    <div class="lang-wrap">
+      <button class="lang-btn on" id="btn-zh" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn" id="btn-ja" onclick="setLang('ja')">日本語</button>
+    </div>
+  </div>
+</div>
+
+<div class="sec-lbl"><span id="lbl-funds">基金选择（可自由组合）</span></div>
+<div class="funds-list" id="funds-list"></div>
+
+<div class="sec-lbl"><span id="lbl-settings">模拟设置</span></div>
+<div class="settings-card">
+  <div class="set-grp">
+    <span class="set-lbl" id="lbl-yr">期间</span>
+    <input type="range" class="yr-sl" id="yr-sl" min="5" max="40" value="30" oninput="onYrChange(this.value)">
+    <span class="yr-val" id="yr-val">30<span style="font-size:12px;font-weight:400" id="yr-unit">年</span></span>
+  </div>
+  <div class="set-grp" style="flex:0 0 auto;gap:8px">
+    <span class="set-lbl" id="lbl-freq">定投频率</span>
+    <div class="freq-wrap" id="freq-wrap">
+      <button class="freq-btn" id="freq-d" onclick="setFreq('daily')">每日</button>
+      <button class="freq-btn" id="freq-w" onclick="setFreq('weekly')">每周</button>
+      <button class="freq-btn on" id="freq-m" onclick="setFreq('monthly')">每月</button>
+    </div>
+  </div>
+  <div class="set-grp" style="flex:0 0 auto">
+    <span class="set-lbl" id="lbl-lump">初期一次性投资</span>
+    <input type="number" class="lump-inp" id="lump-inp" value="0" min="0" max="1800" oninput="onLump(this.value)">
+    <span class="set-lbl" id="lbl-lump-unit">万日元</span>
+  </div>
+  <div class="set-grp" style="flex:0 0 auto">
+    <span class="set-lbl" id="lbl-cap">1800万满额后动作</span>
+    <label class="sw-wrap">
+      <input type="checkbox" class="sw-inp" id="nisa-cap-cb" checked onchange="toggleCap()">
+      <span class="sw-track"></span>
+    </label>
+    <span id="cap-st" class="sw-status sw-on">停止定投</span>
+  </div>
+</div>
+
+<div class="sec-lbl"><span id="lbl-opts">高级选项</span><small id="lbl-opts-tip">开启查看影响</small></div>
+<div class="opts-card"><div class="opts-rows" id="opts-rows"></div></div>
+
+<div class="total-banner" id="total-banner"></div>
+
+<div class="sec-lbl"><span id="lbl-result">模拟结果</span></div>
+<div id="stats-area"></div>
+<div id="tax-area"></div>
+<div id="bkd-area"></div>
+
+<div class="chart-box">
+  <div class="chart-hd">
+    <span class="sec-lbl" style="margin:0" id="lbl-chart">资产增长图表</span>
+    <div class="chart-legend" id="chart-legend"></div>
+  </div>
+  <div class="chart-canvas-wrap"><canvas id="chart-c"></canvas></div>
+</div>
+
+<!-- Foldable sections -->
+<div class="fsec folded" data-section="stages">
+  <div class="fsec-head" onclick="toggleSection('stages')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-stages">投资计划变更（阶段）</span>
+    <span class="fsec-meta" id="stages-meta">按年数或NISA满额触发月额切换</span>
+  </div>
+  <div class="fsec-body" id="stages-body"></div>
+</div>
+
+<div class="fsec folded" data-section="scen">
+  <div class="fsec-head" onclick="toggleSection('scen')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-scen">场景对比</span>
+    <span class="fsec-meta">3个预设场景 + 自定义</span>
+  </div>
+  <div class="fsec-body" id="scen-body"></div>
+</div>
+
+<div class="fsec folded" data-section="gs">
+  <div class="fsec-head" onclick="toggleSection('gs')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-gs">目标额反推</span>
+    <span class="fsec-meta">达成目标所需月额</span>
+  </div>
+  <div class="fsec-body" id="gs-body"></div>
+</div>
+
+<div class="fsec folded" data-section="wd">
+  <div class="fsec-head" onclick="toggleSection('wd')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-wd">退休提取模拟</span>
+    <span class="fsec-meta">退休后资产可持续性测试</span>
+  </div>
+  <div class="fsec-body" id="wd-body"></div>
+</div>
+
+<div class="fsec folded" data-section="yearly">
+  <div class="fsec-head" onclick="toggleSection('yearly')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-yearly">年度详细表格</span>
+    <span class="fsec-meta">各年度本金、余额明细</span>
+  </div>
+  <div class="fsec-body" id="yearly-body"></div>
+</div>
+
+<div class="fsec folded" data-section="mc">
+  <div class="fsec-head" onclick="toggleSection('mc')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-mc">频率风险对比（蒙特卡洛）</span>
+    <span class="fsec-meta" id="mc-meta">~250ms · 1000次试行 × 3种频率</span>
+  </div>
+  <div class="fsec-body" id="mc-body"></div>
+</div>
+
+<div class="fsec folded" data-section="sens">
+  <div class="fsec-head" onclick="toggleSection('sens')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-sens">敏感度分析</span>
+    <span class="fsec-meta" id="sens-meta">各项参数变动±20%的影响</span>
+  </div>
+  <div class="fsec-body" id="sens-body"></div>
+</div>
+
+<div class="fsec folded" data-section="back">
+  <div class="fsec-head" onclick="toggleSection('back')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-back">历史回测</span>
+    <span class="fsec-meta" id="back-meta">应用S&P500过去34年真实数据重现</span>
+  </div>
+  <div class="fsec-body" id="back-body"></div>
+</div>
+
+<div class="fsec folded" data-section="compare">
+  <div class="fsec-head" onclick="toggleSection('compare')">
+    <span class="fsec-chev">▶</span>
+    <span class="fsec-title" id="lbl-compare">场景保存·对比</span>
+    <span class="fsec-meta" id="compare-meta">最多可保存5组设置</span>
+  </div>
+  <div class="fsec-body" id="compare-body"></div>
+</div>
+
+<div class="note-box" id="note-box"></div>
+
+</div><!-- .app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ===================================================
+// CONSTANTS
+// ===================================================
+const NISA_LIMIT_TOTAL = 18_000_000;
+const NISA_LIMIT_GROWTH = 12_000_000;
+const NISA_ANNUAL_TSUMITATE = 1_200_000;
+const NISA_ANNUAL_GROWTH = 2_400_000;
+const TAX_RATE = 0.20315;
+const MC_RUNS = 1000;
+const PERIODS_PER_YEAR = { monthly: 12, weekly: 52, daily: 252 };
+
+// 年間トータルリターン (1990-2023, 概算値)
+// S&P500・NASDAQ100・MSCI ACWI(全世界)。配当再投資込・USD建。
+const HIST_SP500 = [
+  -3.1, 30.5, 7.6, 10.1, 1.3, 37.6, 23.0, 33.4, 28.6, 21.0,
+  -9.1, -11.9, -22.1, 28.7, 10.9, 4.9, 15.8, 5.5, -37.0, 26.5,
+  15.1, 2.1, 16.0, 32.4, 13.7, 1.4, 12.0, 21.8, -4.4, 31.5,
+  18.4, 28.7, -18.1, 26.3
+];
+const HIST_NASDAQ100 = [
+  -10.4, 64.9, 8.9, 10.6, 1.5, 42.5, 42.5, 20.6, 85.3, 101.9,
+  -36.8, -32.7, -37.6, 49.1, 10.4, 1.5, 6.8, 18.7, -41.9, 54.6,
+  19.2, 3.3, 16.8, 36.6, 17.9, 8.4, 5.9, 32.0, -1.0, 37.9,
+  47.6, 26.6, -33.0, 53.8
+];
+const HIST_ACWI = [
+  -16.1, 18.7, -4.7, 22.5, 5.6, 20.7, 13.5, 15.8, 24.3, 24.9,
+  -13.2, -16.5, -19.3, 33.3, 14.7, 9.5, 20.7, 9.0, -40.7, 30.0,
+  12.7, -5.0, 16.1, 23.4, 4.7, -2.0, 8.5, 24.0, -9.1, 26.6,
+  16.8, 19.0, -18.0, 22.8
+];
+const HIST_START_YEAR = 1990;
+// fundIdx → 歴史データ。fundIdx 0=全世界(ACWI), 1=S&P500, 2=NASDAQ100
+const HIST_FUND = [HIST_ACWI, HIST_SP500, HIST_NASDAQ100];
+
+// ===================================================
+// FUND DEFINITIONS
+// ===================================================
+const FD = [
+  { id:0, color:'#059669', light:'#D1FAE5',
+    jaName:'eMAXIS Slim 全世界株式（オール・カントリー）', zhName:'eMAXIS Slim 全球股票（全市场·ACW）',
+    tag:'オール・カントリー', tagZh:'全市场',
+    amtDefault:10, rateDefault:7, rateMin:3, rateMax:15, volDefault:14, volMin:5, volMax:30,
+    amtPresets:[3,5,8,10,15,20], ratePresets:[5,7,9,11], scenRates:[5,7,9],
+    quotaDefault:'tsumitate', expense:0.094, usWeight:62, divYield:1.8 },
+  { id:1, color:'#2563EB', light:'#DBEAFE',
+    jaName:'eMAXIS Slim 米国株式（S&P500）', zhName:'eMAXIS Slim 美国股票（S&P500）',
+    tag:'S&P500', tagZh:'S&P500',
+    amtDefault:5, rateDefault:10, rateMin:3, rateMax:18, volDefault:16, volMin:5, volMax:35,
+    amtPresets:[3,5,8,10,15,20], ratePresets:[7,10,12,14], scenRates:[7,10,12],
+    quotaDefault:'growth', expense:0.094, usWeight:100, divYield:1.5 },
+  { id:2, color:'#D97706', light:'#FEF3C7',
+    jaName:'ニッセイNASDAQ100インデックスファンド＜購入・換金手数料なし＞', zhName:'日生NASDAQ100指数基金（无申购/赎回费）',
+    tag:'NASDAQ100', tagZh:'NASDAQ100',
+    amtDefault:3, rateDefault:13, rateMin:3, rateMax:20, volDefault:22, volMin:8, volMax:40,
+    amtPresets:[1,2,3,5,8,10], ratePresets:[9,12,15,18], scenRates:[9,13,16],
+    quotaDefault:'growth', expense:0.2035, usWeight:100, divYield:0.7 }
+];
+
+// ===================================================
+// TRANSLATIONS
+// ===================================================
+const T = {
+  ja:{
+    title:'NISA 投資シミュレーター', sub:'統合分析 · リスク · インフレ · 為替 · 税効果 · バックテスト',
+    lbl_funds:'ファンド選択（複数組み合わせ可）', lbl_settings:'シミュレーション設定',
+    lbl_yr:'期間', yr_unit:'年', lbl_cap:'1800万到達で積立停止',
+    lbl_freq:'定投頻度', lbl_lump:'初期一括投資', lbl_lump_unit:'万円',
+    lbl_result:'試算結果', lbl_chart:'資産推移グラフ',
+    lbl_scen:'シナリオ比較', lbl_mc:'頻度別リスク比較（モンテカルロ）',
+    lbl_opts:'詳細オプション', lbl_opts_tip:'ON にして影響を確認',
+    lbl_gs:'目標額逆算', lbl_wd:'取り崩しシミュ', lbl_yearly:'年度詳細テーブル',
+    lbl_sens:'感度分析', lbl_back:'歴史バックテスト', lbl_compare:'シナリオ保存・比較',
+    lbl_stages:'投資プラン変更（ステージ）', stages_meta:'年数・NISA満了をトリガーに月額切替',
+    lbl_print:'印刷', lbl_quicksave:'保存', lbl_quickcmp:'比較', lbl_apikey:'APIキー',
+    quicksave_prompt:'シナリオ名を入力（空欄なら日時で自動）:',
+    quicksave_done:'シナリオ「{0}」を保存しました（合計 {1}/5 件）',
+    quicksave_full:'シナリオは最大5件まで。最も古いものが削除されます。',
+    stages_init:'初期(Stage 1)', stages_init_note:'※ 上のファンドカードで設定した月額がスタート時の値',
+    stages_add:'+ ステージ追加', stages_del:'削除',
+    stages_trig:'トリガー', stages_trig_year:'Year', stages_trig_year_after:'年経過後',
+    stages_trig_nisa:'NISA1800万満了後',
+    stages_active:'※ Stage N の月額は、トリガー発火時点から次のステージのトリガーまで適用。複数ステージが同時にトリガー発火した場合、リスト末尾（番号が大きい）のステージが優先されます',
+    stages_max:'※ 最大5ステージまで',
+    stages_no:'追加ステージなし。下の "+ ステージ追加" で時間/イベント別の月額変更を設定できます。',
+    stage_lbl:'ステージ',
+    cmp_yes:'はい', cmp_no:'いいえ',
+    lbl_monthly:'月額', lbl_rate:'想定年利', lbl_vol:'年率ボラ', lbl_quota:'NISA枠',
+    q_tsumitate:'つみたて', q_growth:'成長',
+    cap_on:'停止する', cap_off:'特定口座で継続', freq_d:'毎日', freq_w:'毎週', freq_m:'毎月',
+    opt_inf:'インフレ調整', opt_inf_desc:'将来金額を現在の購買力に換算',
+    opt_fx:'為替シナリオ（円安/高）', opt_fx_desc:'米国比重に応じて年利に追加（+:円安 -:円高）',
+    opt_exp:'信託報酬控除', opt_exp_desc:'各ファンドの信託報酬を年利から差し引き',
+    opt_divtax:'NISA米国源泉徴収税', opt_divtax_desc:'NISA口座のみ・配当×税率×米国比重を年利から控除（特定口座は外国税額控除で還付可）',
+    opt_step:'ステップアップ積立', opt_step_desc:'毎年X%ずつ投資額を増額（給与上昇など）',
+    opt_str:'動的変動シミュレーション', opt_str_desc:'毎年の上下動をランダムに再現（GBM・固定シード）。長期平均は設定した年率に収束。年度詳細表で各年の実績を確認できます',
+    opt_str_at_year:'', opt_str_drop:'',
+    tb_lbl:'月額合計（初年度）', tb_per:'1回あたり',
+    tb_lump:'初期一括', tb_months:'ヶ月で1800万達成', tb_years:'年で1800万達成',
+    s_total:'総資産', s_invested:'投資元本', s_gain:'含み益', s_real:'実質',
+    s_limit:'1800万達成', s_limit_sub:'ヶ月 /', s_limit_sub2:'年',
+    s_taxsav:'NISA税効果', s_taxsav_sub:'特定口座との差額',
+    bkd_title:'ファンド別内訳', bkd_total:'合計',
+    scen_title:'シナリオ', scen_rate:'想定年利', scen_total:'総資産',
+    scen_months:'達成月数',
+    s_nisa:'(NISA非課税)', s_tax:'(特定口座 課税後)',
+    scen_c:'悲観', scen_b:'標準', scen_o:'楽観', scen_x:'カスタム',
+    mc_calc:'計算中…', mc_runs:'試行回数',
+    mc_mean:'平均', mc_median:'中央値', mc_std:'標準偏差',
+    mc_p5:'5%最悪', mc_p95:'95%最良', mc_per_invest:'1回投資額',
+    gs_target:'目標額', gs_year:'達成期間', gs_unit_oku:'億', gs_unit_man:'万',
+    gs_required:'必要月額', gs_now:'現在月額', gs_diff:'差分',
+    gs_unreach:'達成不可（200万/月でも届かず）',
+    gs_keep_ratio:'※ ファンド比率を維持して総額を調整',
+    gs_real_target:'※ インフレON時は目標額を現在価値として解釈',
+    wd_rate:'引出率', wd_yr:'引出期間', wd_ret:'運用利回り', wd_infadj:'引出額インフレ調整',
+    wd_initial:'初年度年間引出', wd_monthly:'月当たり',
+    wd_lastyr:'最終年残額', wd_deplete:'枯渇年', wd_safe:'資産持続', wd_corpus:'運用元本',
+    wd_vol:'ボラ', wd_mc:'SORR モンテカルロ',
+    wd_success:'成功率', wd_deplete_rate:'枯渇確率',
+    wd_median_final:'残額中央値', wd_p5_final:'5%最悪', wd_p95_final:'95%最良',
+    wd_median_deplete:'枯渇中央値', wd_early_deplete:'10%早期枯渇',
+    wd_mc_note:'※ SORR (順序リスク): 退職直後の暴落は致命的。1000回試行で「成功率(枯渇しない確率)」とパス分布を表示。グラフの細線=30サンプルパス・濃線=中央値。',
+    wd_ret_note:'※ 課税口座の資産を含む場合、税引後の利回りを入力してください',
+    yr_h_year:'年', yr_h_inv:'元本累計', yr_h_eval:'評価額', yr_h_gain:'含み益',
+    yr_h_gainpct:'累計収益率', yr_h_actret:'年次騰落', yr_h_nisaleft:'NISA枠 使用/上限', yr_h_tsumleft:'つみたて 使用/上限', yr_h_growthleft:'成長 使用/上限',
+    sens_base:'ベースライン総資産',
+    sens_rate:'平均年利', sens_monthly:'月額合計', sens_years:'期間',
+    sens_expense:'信託報酬', sens_fx:'為替', sens_inflation:'インフレ率',
+    sens_minus20:'-20%', sens_plus20:'+20%', sens_note:'※ 利率・月額・期間・信託報酬は相対±20%、為替・インフレ率は絶対±1%の変動を単独適用した時の総資産変化',
+    back_period:'バックテスト期間',
+    back_yr20:'過去20年 (2004-2023)', back_yr25:'過去25年 (1999-2023)', back_yr30:'过去30年 (1994-2023)', back_yr34:'過去34年 (1990-2023)',
+    back_total:'実績総資産', back_invested:'投資元本', back_gain:'実際の含み益',
+    back_avg:'年率換算', back_worst:'最大年下落', back_best:'最大年上昇',
+    back_note:'S&P500の年間トータルリターン実績を全ファンドに適用。実際の市場暴落・回復タイミングを再現。',
+    cmp_name_ph:'シナリオ名（例: 基本プラン）', cmp_save:'現在の設定を保存',
+    cmp_empty:'まだ保存されたシナリオがありません',
+    cmp_h_item:'項目', cmp_h_curr:'現在',
+    cmp_total:'総資産', cmp_invested:'元本', cmp_gain:'含み益', cmp_taxsav:'税効果',
+    cmp_months:'1800万達成', cmp_monthly:'月額', cmp_freq:'頻度', cmp_lump:'初期一括', cmp_period:'期間',
+    cmp_load:'読込', cmp_del:'×',
+    cmp_confirm_load:'現在の設定が上書きされます。続行しますか？',
+    cmp_confirm_del:'このシナリオを削除しますか？',
+    nofund:'ファンドを1つ以上選択してください。',
+    annual_warn:'枠超過：', fund_invest_per:'1回', fund_invest_yr:'/年',
+    tax_note:'⚠️ 1800万上限がOFFのため、NISA枠超過分は特定口座扱いとなり、運用益に20.315%課税されます。下記「含み益」は税引き後です。',
+    quota_note:'ℹ️ NISA年間枠制限を適用：つみたて120万/年・成長240万/年。',
+    note:`※ 期間複利・期末タイミング集計。NISA枠：つみたて120万/年・成長240万/年、生涯1800万（成長は1200万まで）。実効年利＝想定年利−信託報酬＋為替変動(米国比重×%)。ステップアップ：毎年X%増額。動的変動シミュレーション：毎年の上下動をseededGBMでランダム再現（長期平均は設定年率に収束）。初期一括投資：シミュ開始時(t=0)に一括投入、各ファンドに月額比率で按分、年1のNISA枠を消費。モンテカルロは幾何ブラウン運動 ${MC_RUNS}回試行。インフレ実質元本：各期の拠出を当期deflatorで割って累積。バックテスト：S&P500の年間トータルリターン実績を適用(1990-2023)。配当再投資・為替手数料は近似。将来のリターンを保証するものではありません。`,
+    man:'万円', oku:'億円',
+    yr_after:'年後', month_unit:'ヶ月', week_unit:'週', day_unit:'日',
+  },
+  zh:{
+    title:'NISA 投资模拟器', sub:'综合分析 · 风险 · 通胀 · 汇率 · 税收 · 历史回测',
+    lbl_funds:'基金选择（可自由组合）', lbl_settings:'模拟设置',
+    lbl_yr:'期间', yr_unit:'年', lbl_cap:'1800万满额后动作',
+    lbl_freq:'定投频率', lbl_lump:'初期一次性投资', lbl_lump_unit:'万日元',
+    lbl_result:'模拟结果', lbl_chart:'资产增长图表',
+    lbl_scen:'场景对比', lbl_mc:'频率风险对比（蒙特卡洛）',
+    lbl_opts:'高级选项', lbl_opts_tip:'开启查看影响',
+    lbl_gs:'目标额反推', lbl_wd:'退休提取模拟', lbl_yearly:'年度详细表格',
+    lbl_sens:'敏感度分析', lbl_back:'历史回测', lbl_compare:'场景保存·对比',
+    lbl_stages:'投资计划变更（阶段）', stages_meta:'按年数或NISA满额触发月额切换',
+    lbl_print:'打印', lbl_quicksave:'保存', lbl_quickcmp:'比较', lbl_apikey:'API Key',
+    quicksave_prompt:'输入场景名（空白则用日期时间自动命名）:',
+    quicksave_done:'已保存场景「{0}」（合计 {1}/5 件）',
+    quicksave_full:'场景最多5件，最旧的将被删除。',
+    stages_init:'初期(阶段1)', stages_init_note:'※ 上方基金卡的月额为起始值',
+    stages_add:'+ 添加阶段', stages_del:'删除',
+    stages_trig:'触发条件', stages_trig_year:'Year', stages_trig_year_after:'年后',
+    stages_trig_nisa:'NISA1800万满后',
+    stages_active:'※ Stage N 的月额从触发点开始适用，直到下一阶段触发。若多个阶段同时触发，列表末尾（编号大的）阶段优先生效',
+    stages_max:'※ 最多5个阶段',
+    stages_no:'尚无追加阶段。下方 "+ 添加阶段" 可设置按时间/事件的月额变更。',
+    stage_lbl:'阶段',
+    cmp_yes:'是', cmp_no:'否',
+    lbl_monthly:'月定投', lbl_rate:'年化收益预估', lbl_vol:'年化波动率', lbl_quota:'NISA额度',
+    q_tsumitate:'積立枠', q_growth:'成长枠',
+    cap_on:'停止定投', cap_off:'继续普通账户', freq_d:'每日', freq_w:'每周', freq_m:'每月',
+    opt_inf:'通胀调整', opt_inf_desc:'将未来金额折算为现在购买力',
+    opt_fx:'汇率场景（圆贬/升）', opt_fx_desc:'按美国比重叠加到年利（+:贬值 -:升值）',
+    opt_exp:'信托报酬扣除', opt_exp_desc:'从年利中扣除各基金的信托报酬',
+    opt_divtax:'NISA美国源泉征收税', opt_divtax_desc:'仅NISA账户·配当×税率×美国比重从年利中扣除（特定账户可申报外国税额控除返还）',
+    opt_step:'梯度递增定投', opt_step_desc:'每年增加X%定投额（薪资上涨等）',
+    opt_str:'动态涨跌模拟', opt_str_desc:'每年涨跌随机化（GBM·固定种子，刷新可复现），长期平均收敛到设置的年化率。年度详情表可查看每年实绩',
+    opt_str_at_year:'', opt_str_drop:'',
+    tb_lbl:'月定投合计（首年）', tb_per:'每次', tb_lump:'初期一次性',
+    tb_months:'个月达到1800万', tb_years:'年达到1800万',
+    s_total:'总资产', s_invested:'投资本金', s_gain:'收益', s_real:'实质购买力',
+    s_limit:'达到1800万', s_limit_sub:'个月 /', s_limit_sub2:'年',
+    s_taxsav:'NISA税收效益', s_taxsav_sub:'与普通账户对比',
+    bkd_title:'各基金明细', bkd_total:'合计',
+    scen_title:'场景', scen_rate:'年化收益', scen_total:'总资产', scen_months:'达标月数',
+    s_nisa:'(NISA免税)', s_tax:'(普通账户 税后)',
+    scen_c:'悲观', scen_b:'基准', scen_o:'乐观', scen_x:'自定义',
+    mc_calc:'计算中…', mc_runs:'模拟次数',
+    mc_mean:'均值', mc_median:'中位数', mc_std:'标准差',
+    mc_p5:'5%最差', mc_p95:'95%最好', mc_per_invest:'单次定投',
+    gs_target:'目标额', gs_year:'达成期间', gs_unit_oku:'亿', gs_unit_man:'万',
+    gs_required:'所需月定投', gs_now:'当前月定投', gs_diff:'差额',
+    gs_unreach:'无法达成（即使200万/月）',
+    gs_keep_ratio:'※ 保持基金比例缩放总额',
+    gs_real_target:'※ 通胀ON时目标额按现值解读',
+    wd_rate:'提取率', wd_yr:'提取期间', wd_ret:'运用收益率', wd_infadj:'提取额按通胀递增',
+    wd_initial:'首年年提取', wd_monthly:'月提取',
+    wd_lastyr:'末年余额', wd_deplete:'枯竭年', wd_safe:'资产可持续', wd_corpus:'运用本金',
+    wd_vol:'波动率', wd_mc:'SORR 蒙特卡洛',
+    wd_success:'成功率', wd_deplete_rate:'枯竭概率',
+    wd_median_final:'余额中位数', wd_p5_final:'5%最差', wd_p95_final:'95%最好',
+    wd_median_deplete:'枯竭中位年', wd_early_deplete:'10%早期枯竭',
+    wd_mc_note:'※ SORR (顺序风险): 刚退休碰上暴跌是致命的。1000次模拟显示"成功率(不枯竭概率)"和路径分布。图中细线=30条样本路径·粗线=中位数。',
+    wd_ret_note:'※ 若包含普通账户资产，请在此处输入扣税后的综合收益率',
+    yr_h_year:'年', yr_h_inv:'本金累计', yr_h_eval:'评估额', yr_h_gain:'收益',
+    yr_h_gainpct:'累计收益率', yr_h_actret:'当年涨跌', yr_h_nisaleft:'NISA额度 已用/上限', yr_h_tsumleft:'积立 已用/上限', yr_h_growthleft:'成长 已用/上限',
+    sens_base:'基准总资产',
+    sens_rate:'平均年利', sens_monthly:'月定投合计', sens_years:'期间',
+    sens_expense:'信托报酬', sens_fx:'汇率', sens_inflation:'通胀率',
+    sens_minus20:'-20%', sens_plus20:'+20%', sens_note:'※ 利率·月额·期间·信托报酬采用相对±20%，汇率·通胀率采用绝对±1%单独变动时对总资产的影响',
+    back_period:'回测期间',
+    back_yr20:'过去20年 (2004-2023)', back_yr25:'过去25年 (1999-2023)', back_yr30:'过去30年 (1994-2023)', back_yr34:'过去34年 (1990-2023)',
+    back_total:'实际总资产', back_invested:'投资本金', back_gain:'实际收益',
+    back_avg:'年化复合', back_worst:'最大年下跌', back_best:'最大年上涨',
+    back_note:'用S&P500实际历史年度回报数据替代固定预估，重现实际市场暴跌·复苏时序。',
+    cmp_name_ph:'场景名（例：基础方案）', cmp_save:'保存当前设置',
+    cmp_empty:'还没有保存的场景',
+    cmp_h_item:'项目', cmp_h_curr:'当前',
+    cmp_total:'总资产', cmp_invested:'本金', cmp_gain:'收益', cmp_taxsav:'税效益',
+    cmp_months:'达到1800万', cmp_monthly:'月定投', cmp_freq:'频率', cmp_lump:'初期一次性', cmp_period:'期间',
+    cmp_load:'载入', cmp_del:'×',
+    cmp_confirm_load:'当前设置将被覆盖，确定继续吗？',
+    cmp_confirm_del:'确定删除这个场景吗？',
+    nofund:'请至少选择一支基金。',
+    annual_warn:'额度超出：', fund_invest_per:'每次', fund_invest_yr:'/年',
+    tax_note:'⚠️ 1800万满额停止定投已关闭：超出部分按普通账户计算，超额收益预扣20.315%。下方"收益"已为税后。',
+    quota_note:'ℹ️ 已应用NISA年额度：積立120万/年・成长240万/年。',
+    note:`※ 周期复利·期末统计。NISA额度：積立120万/年・成长240万/年，生涯1800万（成长上限1200万）。实际年利=年利-信托报酬+汇率(美国比重×%)。梯度定投：每年增加X%。动态涨跌模拟：每年涨跌用seededGBM随机再现（长期平均收敛到设置年化率）。初期一次性投资：模拟开始时(t=0)投入，按基金月额比率分配，消耗第1年NISA枠。蒙特卡洛使用几何布朗运动${MC_RUNS}次模拟。通胀实质本金：各期投入按当期deflator折现累积。历史回测：S&P500实际年度回报（1990-2023）。分红再投资·汇率手续费近似。未来收益无法保证。`,
+    man:'万日元', oku:'亿日元',
+    yr_after:'年后', month_unit:'个月', week_unit:'周', day_unit:'日',
+  }
+};
+
+// ===================================================
+// STATE
+// ===================================================
+let lang = 'zh';
+let simYears = 30;
+let nisaCap = true;
+let freq = 'monthly';
+let lumpSum = 0;  // 万単位
+let fs = FD.map((f) => ({ enabled:true, monthly:f.amtDefault, rate:f.rateDefault, vol:f.volDefault, quota:f.quotaDefault }));
+fs[1].enabled = false; fs[2].enabled = false;
+
+let opts = {
+  inflation:{on:false, rate:2.0},
+  fx:       {on:false, rate:0.0},
+  expense:  {on:true},
+  divTax:   {on:true, rate:10},  // NISA 米国源泉徴収税 (10%)
+  stepup:   {on:false, rate:3.0},
+  stress:   {on:false, seed:0}  // 动态涨跌模拟开关（原压力测试改造），seed=0 表示未生成；切换 ON 时动态生成
+};
+let goalSeekState = { amount: 1, unit: 'oku', years: 30 };
+let wdState = { rate: 4, years: 30, ret: 4, infadj: false, vol: 12, useMC: true };
+let stages = [];
+let stageIdCounter = 1;
+let backState = { period: 30 };
+let savedSnaps = [];
+
+// ===================================================
+// PE (Price-to-Earnings Ratio) - FMP API
+// ETF本身无PE，使用其前N大持仓的加权平均PE近似
+// proxies: 各ETF的代表性头部持仓股（权重为占ETF的%）
+// avgPE / sigma: 该ETF历史10年的PE均值/标准差，用于风险等级判定
+// ===================================================
+const ETF_PE_CONFIG = {
+  // ACWI: 全世界股（FD index 0）
+  ACWI: {
+    proxies: [{sym:'AAPL',w:4},{sym:'MSFT',w:4},{sym:'NVDA',w:4},{sym:'AMZN',w:2.5},{sym:'GOOGL',w:2.5},{sym:'META',w:1.5}],
+    avgPE: 19, sigma: 4
+  },
+  // SPY: S&P500（FD index 1）
+  SPY: {
+    proxies: [{sym:'AAPL',w:7},{sym:'MSFT',w:6},{sym:'NVDA',w:7},{sym:'AMZN',w:4},{sym:'GOOGL',w:4},{sym:'META',w:2.5},{sym:'AVGO',w:2}],
+    avgPE: 23, sigma: 5
+  },
+  // QQQ: NASDAQ100（FD index 2）
+  QQQ: {
+    proxies: [{sym:'AAPL',w:9},{sym:'MSFT',w:8},{sym:'NVDA',w:9},{sym:'AMZN',w:6},{sym:'AVGO',w:5},{sym:'GOOGL',w:5},{sym:'META',w:4}],
+    avgPE: 29, sigma: 8
+  }
+};
+// FD index → ETF key 映射
+const FD_TO_ETF = ['ACWI', 'SPY', 'QQQ'];
+// 默认 FMP key（用户可通过齿轮按钮替换）
+const DEFAULT_FMP_KEY = 'fhijj7n3NGIBo7V5MttksuejrgYBcz8r';
+let fmpKey = DEFAULT_FMP_KEY;
+// PE 缓存: { fundIdx: { pe, date(yyyy-mm-dd), proxyData: {sym:pe,...} } }
+let peCache = {};
+// PE 获取中状态: fundIdx → true
+let peLoading = {};
+
+let chartInst = null, wdChartInst = null, backChartInst = null;
+let renderTimer = null, mcTimer = null;
+
+// Cached deterministic sims for current settings
+let cachedSim = null, cachedTax = null;
+
+// Foldable section registry
+const SECTIONS = {
+  stages:  { fold:true, dirty:true, render:()=>renderStages() },
+  scen:    { fold:true, dirty:true, render:()=>renderScen() },
+  gs:      { fold:true, dirty:true, render:()=>renderGoalSeek() },
+  wd:      { fold:true, dirty:true, render:()=>renderWithdrawal() },
+  yearly:  { fold:true, dirty:true, render:()=>renderYearly() },
+  mc:      { fold:true, dirty:true, render:()=>scheduleMC() },
+  sens:    { fold:true, dirty:true, render:()=>renderSensitivity() },
+  back:    { fold:true, dirty:true, render:()=>renderBacktest() },
+  compare: { fold:true, dirty:true, render:()=>renderCompare() }
+};
+
+// ===================================================
+// MATH HELPERS
+// ===================================================
+function randNormal(){
+  let u=0,v=0;
+  while(u===0) u=Math.random();
+  while(v===0) v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+// 动态涨跌模拟用的种子随机数生成器（mulberry32），保证同一设置下每次刷新结果一致
+let _seedState = 12345;
+function seededRng(){
+  _seedState = (_seedState + 0x6D2B79F5) | 0;
+  let t = _seedState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function resetSeed(seed){ _seedState = seed || 20260526; }
+function randNormalSeeded(){
+  let u=0,v=0;
+  while(u===0) u=seededRng();
+  while(v===0) v=seededRng();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+function effectiveRate(fundIdx, baseRate) {
+  const fd = FD[fundIdx];
+  let r = baseRate;
+  if (opts.expense.on) r -= fd.expense;
+  if (opts.fx.on)      r += opts.fx.rate * fd.usWeight / 100;
+  return r;
+}
+function nisaDragRate(fundIdx) {
+  if (!opts.divTax.on) return 0;
+  const fd = FD[fundIdx];
+  return fd.divYield * (opts.divTax.rate/100) * fd.usWeight / 100;
+}
+function inflationFactor(years) {
+  if (!opts.inflation.on) return 1;
+  return Math.pow(1 + opts.inflation.rate/100, years);
+}
+
+// ===================================================
+// CORE SIMULATION
+// ===================================================
+function simulate(activeFunds, years, cap, freqKey, useMC, optsExt) {
+  optsExt = optsExt || {};
+  const periods = PERIODS_PER_YEAR[freqKey];
+  const totalPeriods = Math.floor(years * periods);
+  const forceTax = !!optsExt.forceAllTaxable;
+  const useStepup = opts.stepup.on;
+  const stepRate = opts.stepup.rate / 100;
+  const useInf = opts.inflation.on;
+  const infAnnual = useInf ? opts.inflation.rate/100 : 0;
+  const useHist = !!(optsExt.yearlyRates || optsExt.yearlyRatesPerFund);
+  const histRates = optsExt.yearlyRates || null;
+  const histRatesPerFund = optsExt.yearlyRatesPerFund || null;
+  const includeYearly = !!optsExt.includeYearly;
+  const trackStages = !!optsExt.trackStages;
+  // 动态涨跌模拟: 开启后每期使用 seeded GBM 随机波动，长期几何平均收敛到设置的年化率
+  // useMC=true（蒙特卡洛批量计算）时不应用；useHist=true（历史回测）时也不应用以保留真实历史数据
+  const useDynamic = opts.stress.on && !useMC && !useHist;
+  // 用户切换 ON 时已生成 seed；若 seed=0（兼容旧 snap）此处兜底生成
+  if (useDynamic) {
+    if (!opts.stress.seed) opts.stress.seed = (Math.random() * 0x7FFFFFFF) | 0 || 1;
+    resetSeed(opts.stress.seed);
+  }
+  
+  const stageAgg = trackStages ? {[-1]:{periods:0,perFund:{},perFundNisa:{},perFundTax:{},startYr:null,endYr:null}} : null;
+  if (trackStages) stages.forEach((s,i) => stageAgg[i] = {periods:0,perFund:{},perFundNisa:{},perFundTax:{},startYr:null,endYr:null});
+
+  const st = activeFunds.map(f => {
+    const effR = effectiveRate(f.fundIdx, f.rate);
+    const safeR = Math.max(-0.5, effR/100);
+    const nisaDrag = useHist ? 0 : nisaDragRate(f.fundIdx) / 100;
+    const nisaSafeR = Math.max(-0.5, safeR - nisaDrag);
+    const vol = f.vol/100;
+    const drift = Math.log(1 + safeR);
+    const nisaDrift = Math.log(1 + nisaSafeR);
+    return {
+      basePeriodInvest: f.monthly*10000*12/periods,
+      monthlyMan: f.monthly,
+      drift, vol,
+      periodDrift: drift/periods,
+      nisaPeriodDrift: nisaDrift/periods,
+      periodVol: vol/Math.sqrt(periods),
+      quota: f.quota,
+      nisaAst:0, nisaInv:0, taxAst:0, taxInv:0,
+      fundIdx: f.fundIdx
+    };
+  });
+
+  let nisaTotalUsed = 0, growthTotalUsed = 0;
+  let tsumYearUsed = 0, growthYearUsed = 0;
+  let pToLimit = null;
+  let realInv = 0;
+
+  const totalSer = [0];
+  const perSer = activeFunds.map(() => [0]);
+  const yearlyDetail = includeYearly ? [] : null;
+
+  const lumpYen = (lumpSum || 0) * 10000;
+  const totalMonthlyMan = activeFunds.reduce((s,a)=>s+a.monthly, 0);
+  if (lumpYen > 0 && totalMonthlyMan > 0) {
+    let lumpInvested = 0;
+    st.forEach((s, i) => {
+      const alloc = lumpYen * activeFunds[i].monthly / totalMonthlyMan;
+      let nisaAdd = 0;
+      if (!forceTax) {
+        const annualCap = s.quota==='tsumitate' ? NISA_ANNUAL_TSUMITATE : NISA_ANNUAL_GROWTH;
+        const annualAvail = Math.max(0, annualCap - (s.quota==='tsumitate'?tsumYearUsed:growthYearUsed));
+        const totalAvail = Math.max(0, NISA_LIMIT_TOTAL - nisaTotalUsed);
+        let typeLifeAvail = totalAvail;
+        if (s.quota==='growth') typeLifeAvail = Math.min(totalAvail, NISA_LIMIT_GROWTH - growthTotalUsed);
+        nisaAdd = Math.min(alloc, annualAvail, typeLifeAvail);
+        if (nisaAdd > 0) {
+          s.nisaAst += nisaAdd; s.nisaInv += nisaAdd;
+          nisaTotalUsed += nisaAdd;
+          if (s.quota==='tsumitate') tsumYearUsed += nisaAdd;
+          else { growthYearUsed += nisaAdd; growthTotalUsed += nisaAdd; }
+          if (nisaTotalUsed >= NISA_LIMIT_TOTAL && pToLimit === null) pToLimit = 0;
+        }
+      }
+      const overflow = alloc - nisaAdd;
+      if (overflow > 0 && (forceTax || !cap)) {
+        s.taxAst += overflow; s.taxInv += overflow;
+      }
+      lumpInvested += nisaAdd;
+      if (overflow > 0 && (forceTax || !cap)) lumpInvested += overflow;
+    });
+    realInv += lumpInvested;
+    totalSer[0] = st.reduce((sum, s) => {
+      const tg = Math.max(0, s.taxAst - s.taxInv);
+      const taxAfter = (forceTax || !cap) ? (s.taxInv + tg*(1-TAX_RATE)) : 0;
+      return sum + s.nisaAst + taxAfter;
+    }, 0);
+    st.forEach((s, i) => {
+      const tg = Math.max(0, s.taxAst - s.taxInv);
+      const taxAfter = (forceTax || !cap) ? (s.taxInv + tg*(1-TAX_RATE)) : 0;
+      perSer[i][0] = s.nisaAst + taxAfter;
+    });
+  }
+
+  // 用于 yearlyDetail 计算当年实际涨跌率 (Modified Dietz)
+  let prevYearEval = totalSer[0];
+  let prevYearInvSum = st.reduce((s,x)=>s+x.nisaInv+x.taxInv, 0);
+
+  for (let p = 1; p <= totalPeriods; p++) {
+    const yr0 = Math.floor((p-1) / periods);
+    st.forEach((s, fi) => {
+      let pDrift = s.periodDrift;
+      let pNisaDrift = s.nisaPeriodDrift;
+      if (useHist) {
+        const rates = histRatesPerFund ? histRatesPerFund[fi] : histRates;
+        if (rates && rates[yr0] !== undefined) {
+          pDrift = Math.log(1 + Math.max(-0.95, rates[yr0]/100)) / periods;
+          pNisaDrift = pDrift;
+        }
+      }
+      const v2half = 0.5*s.periodVol*s.periodVol;
+      if (useMC) {
+        const z = randNormal();
+        const shock = s.periodVol*z;
+        s.taxAst  *= Math.exp(pDrift     - v2half + shock);
+        s.nisaAst *= Math.exp(pNisaDrift - v2half + shock);
+      } else if (useDynamic) {
+        // 动态涨跌: 与 GBM 同公式但使用 seeded RNG，保证可复现且长期收敛到设置的年化率
+        const z = randNormalSeeded();
+        const shock = s.periodVol*z;
+        s.taxAst  *= Math.exp(pDrift     - v2half + shock);
+        s.nisaAst *= Math.exp(pNisaDrift - v2half + shock);
+      } else {
+        s.taxAst  *= Math.exp(pDrift);
+        s.nisaAst *= Math.exp(pNisaDrift);
+      }
+    });
+
+    const stepMult = useStepup ? Math.pow(1 + stepRate, yr0) : 1;
+    let activeStage = null;
+    if (stages.length > 0) {
+      const yrElapsed = (p-1) / periods;
+      for (const stg of stages) {
+        let trig = false;
+        if (stg.triggerType === 'year') trig = yrElapsed >= stg.triggerValue;
+        else if (stg.triggerType === 'nisaFull') trig = nisaTotalUsed >= NISA_LIMIT_TOTAL;
+        if (trig) activeStage = stg;
+      }
+    }
+    let periodInvested = 0;
+    const activeStageIdx = activeStage ? stages.indexOf(activeStage) : -1;
+    st.forEach(s => {
+      const stageM = activeStage && activeStage.monthlies[s.fundIdx] !== undefined
+        ? activeStage.monthlies[s.fundIdx] : null;
+      const basePer = stageM !== null ? stageM * 10000 * 12 / periods : s.basePeriodInvest;
+      const want = basePer * stepMult;
+      let nisaAdd = 0;
+      if (!forceTax) {
+        const annualCap = s.quota==='tsumitate' ? NISA_ANNUAL_TSUMITATE : NISA_ANNUAL_GROWTH;
+        const annualUsed = s.quota==='tsumitate' ? tsumYearUsed : growthYearUsed;
+        const annualAvail = Math.max(0, annualCap - annualUsed);
+        const totalAvail = Math.max(0, NISA_LIMIT_TOTAL - nisaTotalUsed);
+        let typeLifeAvail = totalAvail;
+        if (s.quota==='growth') typeLifeAvail = Math.min(totalAvail, NISA_LIMIT_GROWTH - growthTotalUsed);
+        nisaAdd = Math.min(want, annualAvail, typeLifeAvail);
+        if (nisaAdd > 0) {
+          s.nisaAst += nisaAdd; s.nisaInv += nisaAdd;
+          nisaTotalUsed += nisaAdd;
+          if (s.quota==='tsumitate') tsumYearUsed += nisaAdd;
+          else { growthYearUsed += nisaAdd; growthTotalUsed += nisaAdd; }
+          if (nisaTotalUsed >= NISA_LIMIT_TOTAL && pToLimit === null) pToLimit = p;
+        }
+      }
+      const overflow = want - nisaAdd;
+      const taxAdd = (overflow > 0 && (forceTax || !cap)) ? overflow : 0;
+      if (taxAdd > 0) {
+        s.taxAst += taxAdd; s.taxInv += taxAdd;
+      }
+      periodInvested += nisaAdd + taxAdd;
+      if (trackStages) {
+        const sa = stageAgg[activeStageIdx];
+        sa.perFundNisa[s.fundIdx] = (sa.perFundNisa[s.fundIdx] || 0) + nisaAdd;
+        sa.perFundTax[s.fundIdx]  = (sa.perFundTax[s.fundIdx]  || 0) + taxAdd;
+        sa.perFund[s.fundIdx]     = (sa.perFund[s.fundIdx]     || 0) + nisaAdd + taxAdd;
+      }
+    });
+    if (trackStages) {
+      const sa = stageAgg[activeStageIdx];
+      sa.periods++;
+      if (sa.startYr === null) sa.startYr = (p-1)/periods;
+      sa.endYr = p/periods;
+    }
+    if (useInf) realInv += periodInvested / Math.pow(1+infAnnual, p/periods);
+    else        realInv += periodInvested;
+
+    if (p % periods === 0) {
+      const perTotals = st.map(s => {
+        const tg = Math.max(0, s.taxAst - s.taxInv);
+        const taxAfter = (forceTax || !cap) ? (s.taxInv + tg*(1-TAX_RATE)) : 0;
+        return s.nisaAst + taxAfter;
+      });
+      totalSer.push(perTotals.reduce((a,b)=>a+b,0));
+      perTotals.forEach((v,i) => perSer[i].push(v));
+
+      if (includeYearly) {
+        const totalInv = st.reduce((s,x)=>s+x.nisaInv+x.taxInv, 0);
+        const totalEval = perTotals.reduce((a,b)=>a+b,0);
+        const nisaInvSum = st.reduce((s,x)=>s+x.nisaInv,0);
+        const taxInvSum = st.reduce((s,x)=>s+x.taxInv,0);
+        // 当年实际涨跌率 (Modified Dietz 法): 假设当年投资在年中平均流入
+        const yearInvest = totalInv - prevYearInvSum;
+        let actualReturn = null;
+        const denom = prevYearEval + yearInvest * 0.5;
+        if (denom > 0) {
+          actualReturn = (totalEval - prevYearEval - yearInvest) / denom;
+        }
+        prevYearEval = totalEval;
+        prevYearInvSum = totalInv;
+        yearlyDetail.push({
+          year: p / periods,
+          invested: totalInv,
+          nisaInv: nisaInvSum,
+          taxInv: taxInvSum,
+          eval: totalEval,
+          gain: totalEval - totalInv,
+          actualReturn: actualReturn,
+          nisaLeft: NISA_LIMIT_TOTAL - nisaTotalUsed,
+          tsumLeft: NISA_ANNUAL_TSUMITATE - tsumYearUsed,
+          growthLeft: NISA_ANNUAL_GROWTH - growthYearUsed
+        });
+      }
+      tsumYearUsed = 0; growthYearUsed = 0;
+    }
+  }
+
+  while (totalSer.length < years+1) {
+    const perTotals = st.map(s => {
+      const tg = Math.max(0, s.taxAst - s.taxInv);
+      const taxAfter = (forceTax || !cap) ? (s.taxInv + tg*(1-TAX_RATE)) : 0;
+      return s.nisaAst + taxAfter;
+    });
+    totalSer.push(perTotals.reduce((a,b)=>a+b,0));
+    perTotals.forEach((v,i) => perSer[i].push(v));
+  }
+
+  const fundResults = st.map(s => {
+    const tg = Math.max(0, s.taxAst - s.taxInv);
+    const taxAfter = (forceTax || !cap) ? (s.taxInv + tg*(1-TAX_RATE)) : 0;
+    return { nisaFinal: s.nisaAst, nisaInv: s.nisaInv, taxFinal: taxAfter, taxInv: s.taxInv, total: s.nisaAst + taxAfter };
+  });
+  const grandTotal = fundResults.reduce((s,r)=>s+r.total, 0);
+  const grandInvested = fundResults.reduce((s,r)=>s+r.nisaInv+r.taxInv, 0);
+  const monthsToLimit = pToLimit !== null ? (pToLimit === 0 ? 0 : Math.ceil(pToLimit * 12 / periods)) : null;
+
+  return { fundResults, grandTotal, grandInvested, realInvested: realInv, monthsToLimit, totalSeries: totalSer, perSeries: perSer, yearlyDetail, stageAgg };
+}
+
+// ===================================================
+// HELPERS
+// ===================================================
+function getFundFirstYearYen(fundIdx, monthlyVal) {
+  // Bug3修复: 禁用基金返回 0，避免显示错误的"枠超出"警告
+  if (!fs[fundIdx].enabled) return 0;
+  const totalMonthlyMan = fs.reduce((sum, f) => sum + (f.enabled ? f.monthly : 0), 0);
+  const lumpYen = (lumpSum || 0) * 10000;
+  const allocLump = totalMonthlyMan > 0 ? lumpYen * (monthlyVal / totalMonthlyMan) : 0;
+  return (monthlyVal * 10000 * 12) + allocLump;
+}
+function getActive() {
+  return fs.map((s,i) => s.enabled ? { monthly:s.monthly, rate:s.rate, vol:s.vol, quota:s.quota, fundIdx:i } : null).filter(Boolean);
+}
+function ensureCache() {
+  if (cachedSim) return cachedSim;
+  const active = getActive();
+  if (active.length === 0) { cachedSim = null; cachedTax = null; return null; }
+  cachedSim = simulate(active, simYears, nisaCap, freq, false);
+  cachedTax = simulate(active, simYears, nisaCap, freq, false, {forceAllTaxable:true});
+  return cachedSim;
+}
+function invalidateCache() {
+  cachedSim = null; cachedTax = null;
+  Object.values(SECTIONS).forEach(s => s.dirty = true);
+}
+
+// ===================================================
+// MONTE CARLO
+// ===================================================
+function runMC(activeFunds, years, cap, freqKey, runs) {
+  const totals = new Float64Array(runs);
+  for (let i=0; i<runs; i++) totals[i] = simulate(activeFunds, years, cap, freqKey, true).grandTotal;
+  const sorted = Array.from(totals).sort((a,b)=>a-b);
+  const mean = sorted.reduce((s,v)=>s+v,0)/runs;
+  let variance = 0;
+  for (let i=0; i<runs; i++) variance += (sorted[i]-mean)**2;
+  variance /= runs;
+  const pct = q => sorted[Math.min(runs-1, Math.max(0, Math.floor(runs*q)))];
+  return { mean, std:Math.sqrt(variance), p5:pct(0.05), p25:pct(0.25), median:pct(0.5), p75:pct(0.75), p95:pct(0.95) };
+}
+
+// ===================================================
+// GOAL SEEK
+// ===================================================
+function goalSeek(activeFundsBase, targetYen, years, cap, freqKey) {
+  if (activeFundsBase.length === 0) return null;
+  const baseSum = activeFundsBase.reduce((s,a)=>s+a.monthly, 0);
+  if (baseSum <= 0) return null;
+  const ratios = activeFundsBase.map(a => a.monthly / baseSum);
+  const origStages = stages;
+  const trial = (totalMonthly) => {
+    const af = activeFundsBase.map((a,i) => ({...a, monthly: totalMonthly * ratios[i]}));
+    const sf = totalMonthly / baseSum;
+    stages = origStages.map(s => ({
+      ...s,
+      monthlies: Object.fromEntries(Object.entries(s.monthlies).map(([k,v]) => [k, v * sf]))
+    }));
+    return simulate(af, years, cap, freqKey, false).grandTotal;
+  };
+  let result;
+  try {
+    if (trial(200) < targetYen) { result = { unreachable:true }; }
+    else if (trial(0.01) >= targetYen) { result = { totalMonthly:0.01, unreachable:false }; }
+    else {
+      let lo = 0.01, hi = 200;
+      for (let i=0; i<35; i++) {
+        const mid = (lo + hi) / 2;
+        if (trial(mid) >= targetYen) hi = mid;
+        else lo = mid;
+      }
+      result = { totalMonthly:(lo+hi)/2, unreachable:false };
+    }
+  } finally { stages = origStages; }
+  return result;
+}
+
+// ===================================================
+// WITHDRAWAL
+// ===================================================
+function simulateWithdrawal(initialYen, annualWdYen, years, retPct, applyInf, infRate) {
+  const balanceSer = [initialYen];
+  let balance = initialYen, depleteYear = null;
+  for (let y=1; y<=years; y++) {
+    const wd = applyInf ? annualWdYen * Math.pow(1+infRate/100, y-1) : annualWdYen;
+    balance = balance * (1 + retPct/100) - wd;
+    if (balance <= 0 && depleteYear === null) { depleteYear = y; balance = 0; }
+    balanceSer.push(Math.max(0, balance));
+  }
+  return { balanceSer, depleteYear, finalBalance: balance };
+}
+function simulateWithdrawalMC(initialYen, annualWdYen, years, retPct, volPct, applyInf, infRate, runs, samplePaths) {
+  const drift = Math.log(1 + Math.max(-0.5, retPct/100));
+  const vol = volPct/100;
+  const v2half = 0.5 * vol * vol;
+  const finalBalances = new Float64Array(runs);
+  const depleteYears = [];
+  const paths = []; 
+  for (let i=0; i<runs; i++) {
+    let balance = initialYen;
+    let depleteYear = null;
+    const savePath = i < samplePaths;
+    const path = savePath ? [initialYen] : null;
+    for (let y=1; y<=years; y++) {
+      const z = randNormal();
+      const mult = Math.exp(drift - v2half + vol*z);
+      balance *= mult;
+      const wd = applyInf ? annualWdYen * Math.pow(1+infRate/100, y-1) : annualWdYen;
+      balance -= wd;
+      if (balance <= 0 && depleteYear === null) { depleteYear = y; balance = 0; }
+      if (savePath) path.push(Math.max(0, balance));
+    }
+    finalBalances[i] = Math.max(0, balance);
+    if (depleteYear !== null) depleteYears.push(depleteYear);
+    if (savePath) paths.push(path);
+  }
+  const sorted = Array.from(finalBalances).sort((a,b)=>a-b);
+  const pct = q => sorted[Math.min(runs-1, Math.max(0, Math.floor(runs*q)))];
+  depleteYears.sort((a,b)=>a-b);
+  const medianDeplete = depleteYears.length>0 ? depleteYears[Math.floor(depleteYears.length/2)] : null;
+  const earlyDeplete = depleteYears.length>0 ? depleteYears[Math.floor(depleteYears.length*0.10)] : null;
+  return {
+    successRate: (runs - depleteYears.length) / runs,
+    depleteCount: depleteYears.length,
+    medianDeplete, earlyDeplete,
+    medianFinal: pct(0.50),
+    p5Final: pct(0.05),
+    p25Final: pct(0.25),
+    p75Final: pct(0.75),
+    p95Final: pct(0.95),
+    paths
+  };
+}
+
+// ===================================================
+// SENSITIVITY
+// ===================================================
+function runSensitivity(activeFunds, baseline) {
+  const D = 0.20;
+  const results = [];
+  results.push({ name: T[lang].sens_rate, ...probe(d => {
+    const af = activeFunds.map(a => ({...a, rate: Math.max(0.5, a.rate * (1+d))}));
+    return simulate(af, simYears, nisaCap, freq, false).grandTotal;
+  }, D, baseline)});
+  results.push({ name: T[lang].sens_monthly, ...probe(d => {
+    const af = activeFunds.map(a => ({...a, monthly: Math.max(0.1, a.monthly * (1+d))}));
+    const orig = stages;
+    stages = orig.map(s => ({...s, monthlies: Object.fromEntries(Object.entries(s.monthlies).map(([k,v]) => [k, v * (1+d)]))}));
+    let r;
+    try { r = simulate(af, simYears, nisaCap, freq, false).grandTotal; }
+    finally { stages = orig; }
+    return r;
+  }, D, baseline)});
+  results.push({ name: T[lang].sens_years, ...probe(d => {
+    const yrs = Math.max(1, Math.round(simYears * (1+d)));
+    return simulate(activeFunds, yrs, nisaCap, freq, false).grandTotal;
+  }, D, baseline)});
+  results.push({ name: T[lang].sens_expense, ...probe(d => {
+    const saved = FD.map(f => f.expense);
+    FD.forEach(f => f.expense = f.expense * (1+d));
+    const r = simulate(activeFunds, simYears, nisaCap, freq, false).grandTotal;
+    FD.forEach((f,i) => f.expense = saved[i]);
+    return r;
+  }, D, baseline)});
+  // 改进1: FX/通胀使用绝对±1%（与±20%标签区分），名称后缀标注"±1%"
+  results.push({ name: T[lang].sens_fx + ' (±1%)', ...probe(d => {
+    const savedOn = opts.fx.on, savedR = opts.fx.rate;
+    opts.fx.on = true;
+    opts.fx.rate = savedR + (d > 0 ? 1 : -1);
+    const r = simulate(activeFunds, simYears, nisaCap, freq, false).grandTotal;
+    opts.fx.on = savedOn; opts.fx.rate = savedR;
+    return r;
+  }, D, baseline)});
+  results.push({ name: T[lang].sens_inflation + ' (±1%)', ...probe(d => {
+    const savedOn = opts.inflation.on, savedR = opts.inflation.rate;
+    opts.inflation.on = true;
+    opts.inflation.rate = Math.max(0, savedR + (d > 0 ? 1 : -1));
+    const r = simulate(activeFunds, simYears, nisaCap, freq, false);
+    const real = r.grandTotal / inflationFactor(simYears);
+    opts.inflation.on = savedOn; opts.inflation.rate = savedR;
+    return real;
+  }, D, baseline)});
+  results.sort((a,b) => Math.max(Math.abs(b.minus), Math.abs(b.plus)) - Math.max(Math.abs(a.minus), Math.abs(a.plus)));
+  return results;
+}
+function probe(fn, d, baseline) {
+  const negV = fn(-d), posV = fn(+d);
+  return { minus: (negV - baseline) / baseline * 100, plus: (posV - baseline) / baseline * 100 };
+}
+
+// ===================================================
+// IRR
+// ===================================================
+function computeIRR(times, cashflows, guess) {
+  let r = guess !== undefined ? guess : 0.08;
+  for (let i=0; i<100; i++) {
+    let npv=0, dnpv=0;
+    for (let k=0; k<times.length; k++) {
+      const t = times[k];
+      const disc = Math.pow(1+r, t);
+      npv += cashflows[k] / disc;
+      dnpv -= t * cashflows[k] / (disc * (1+r));
+    }
+    if (!isFinite(npv) || !isFinite(dnpv) || Math.abs(dnpv) < 1e-12) break;
+    const nr = r - npv/dnpv;
+    if (!isFinite(nr)) break;
+    if (Math.abs(nr - r) < 1e-8) return nr;
+    r = nr;
+    if (r < -0.99) r = -0.99;
+    if (r > 5) r = 5;
+  }
+  return r;
+}
+
+// ===================================================
+// BACKTEST
+// ===================================================
+function runBacktest(activeFunds, periodYears) {
+  const startYear = HIST_START_YEAR + (HIST_SP500.length - periodYears);
+  const histPerFund = activeFunds.map(a => HIST_FUND[a.fundIdx].slice(-periodYears));
+  const totalResult = simulate(activeFunds, periodYears, nisaCap, freq, false, {yearlyRatesPerFund: histPerFund});
+  const totalMonthlyMan = activeFunds.reduce((s,x)=>s+x.monthly, 0);
+  const perFund = activeFunds.map((a, i) => {
+    const hist = histPerFund[i];
+    const singleResult = simulate([a], periodYears, nisaCap, freq, false, {yearlyRatesPerFund: [hist]});
+    const twr = Math.pow(hist.reduce((p,r)=>p*(1+r/100), 1), 1/periodYears) - 1;
+    const yearInvest = a.monthly * 10000 * 12;
+    const lumpAlloc = (lumpSum*10000) * a.monthly / totalMonthlyMan;
+    const times = [0];
+    const cf = [-lumpAlloc];
+    for (let y=0; y<periodYears; y++) { times.push(y + 0.5); cf.push(-yearInvest); }
+    times.push(periodYears); cf.push(singleResult.grandTotal);
+    const irr = computeIRR(times, cf, twr);
+    return {
+      fund: a, hist, result: singleResult, twr, irr,
+      worst: Math.min(...hist), best: Math.max(...hist)
+    };
+  });
+  const totalMonthly = totalMonthlyMan;
+  const totalYearInvest = totalMonthly * 10000 * 12;
+  const totalLump = (lumpSum || 0) * 10000;
+  const totalTimes = [0];
+  const totalCf = [-totalLump];
+  for (let y=0; y<periodYears; y++) { totalTimes.push(y + 0.5); totalCf.push(-totalYearInvest); }
+  totalTimes.push(periodYears); totalCf.push(totalResult.grandTotal);
+  const totalIRR = computeIRR(totalTimes, totalCf, 0.08);
+  const weightedTWR = perFund.reduce((s, p) => s + p.twr * p.fund.monthly / totalMonthly, 0);
+  return { perFund, totalResult, totalIRR, weightedTWR, startYear, totalMonthly };
+}
+
+// ===================================================
+// FORMATTING
+// ===================================================
+function fmt(v) {
+  if (v < 0) return '-' + fmt(-v);
+  const t = T[lang];
+  if (v >= 100_000_000) return (v / 100_000_000).toFixed(2) + t.oku;
+  return Math.round(v / 10000).toLocaleString() + t.man;
+}
+function fmtPlain(v) {
+  if (v < 0) return '-' + fmtPlain(-v);
+  return Math.round(v / 10000).toLocaleString() + T[lang].man;
+}
+function fmtPerInvest(monthlyMan, freqKey) {
+  const periods = PERIODS_PER_YEAR[freqKey];
+  const yen = monthlyMan * 10000 * 12 / periods;
+  if (yen >= 10000) return (yen/10000).toFixed(2).replace(/\.?0+$/,'') + T[lang].man;
+  return Math.round(yen).toLocaleString() + '円';
+}
+
+// ===================================================
+// SECTION INFRASTRUCTURE
+// ===================================================
+function toggleSection(key) {
+  const s = SECTIONS[key];
+  s.fold = !s.fold;
+  document.querySelector(`[data-section="${key}"]`).classList.toggle('folded', s.fold);
+  if (!s.fold && s.dirty) {
+    s.render();
+    s.dirty = false;
+  }
+}
+function scheduleRender(delay) {
+  if (renderTimer) clearTimeout(renderTimer);
+  renderTimer = setTimeout(doRender, delay !== undefined ? delay : 180);
+}
+function doRender() {
+  renderTimer = null;
+  const active = getActive();
+  if (active.length === 0) {
+    renderNoFund();
+    return;
+  }
+  ensureCache();
+  renderBanner(active);
+  renderStats(active);
+  renderBreakdown(active);
+  renderChart(active);
+  updateFundCardLabels();
+  Object.values(SECTIONS).forEach(s => {
+    if (!s.fold) {
+      s.render();
+      s.dirty = false;
+    }
+  });
+}
+function renderNoFund() {
+  const t = T[lang];
+  document.getElementById('total-banner').innerHTML = `<div style="opacity:.7;font-size:13px">${t.nofund}</div>`;
+  document.getElementById('stats-area').innerHTML = `<div class="no-fund">${t.nofund}</div>`;
+  document.getElementById('tax-area').innerHTML = '';
+  document.getElementById('bkd-area').innerHTML = '';
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  Object.entries(SECTIONS).forEach(([k, s]) => {
+    document.getElementById(`${k}-body`).innerHTML = `<div style="text-align:center;padding:1.5rem;color:#94A3B8;font-size:11px">${t.nofund}</div>`;
+    s.dirty = true;
+  });
+}
+
+// ===================================================
+// RENDER: BANNER
+// ===================================================
+function renderBanner(active) {
+  const t = T[lang];
+  const totalMonthly = active.reduce((s,a)=>s+a.monthly, 0);
+  const perInvestStr = fmtPerInvest(totalMonthly, freq);
+  const m2l = cachedSim.monthsToLimit;
+  const y2l = m2l !== null ? (m2l/12).toFixed(1) : '∞';
+  const stepupNote = opts.stepup.on ? `<div class="tb-lbl" style="margin-top:4px">${lang==='ja'?`※ 毎年+${opts.stepup.rate}%増額`:`※ 每年+${opts.stepup.rate}%递增`}</div>` : '';
+  const dynamicNote = opts.stress.on ? `<div class="tb-lbl" style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span>${lang==='ja'?'※ 動的変動シミュ ON':'※ 动态涨跌模拟 ON'}</span>
+    <button onclick="reseedDynamic()" style="padding:2px 8px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);color:#fff;border-radius:12px;font-size:10px;font-weight:600;cursor:pointer" title="${lang==='ja'?'乱数を変えて再シミュレーション':'换种子重新模拟'}">${lang==='ja'?'再シャッフル':'重新随机'}</button>
+  </div>` : '';
+  const lumpNote = lumpSum > 0 ? `<div class="tb-lbl" style="margin-top:4px">${t.tb_lump}: <b style="opacity:1">${lumpSum}${t.man}</b></div>` : '';
+  document.getElementById('total-banner').innerHTML = `
+    <div>
+      <div class="tb-lbl">${t.tb_lbl}</div>
+      <div class="tb-val">${totalMonthly}${t.man}</div>
+      <div class="tb-lbl" style="margin-top:4px">${t.tb_per}: <b style="opacity:1">${perInvestStr}</b></div>
+      ${lumpNote}${stepupNote}${dynamicNote}
+    </div>
+    <div class="tb-right">
+      ${m2l !== null ? (m2l===0?`${lang==='ja'?'即達':'立即达到'}`:`${y2l}${t.yr_after} · ${m2l}${t.month_unit}<br>${lang==='ja'?'で1,800万到達':'达到1,800万'}`) : (lang==='ja'?'1,800万到達なし':'未达到1,800万')}
+    </div>`;
+}
+
+// ===================================================
+// RENDER: STATS
+// ===================================================
+function renderStats(active) {
+  const t = T[lang];
+  const res = cachedSim, resTax = cachedTax;
+  const taxSaved = res.grandTotal - resTax.grandTotal;
+  const gain = res.grandTotal - res.grandInvested;
+  const gainPct = res.grandInvested>0 ? Math.round((res.grandTotal/res.grandInvested - 1) * 100) : 0;
+  const nisaInvTotal = res.fundResults.reduce((s,r)=>s+r.nisaInv,0);
+  const taxInvTotal = res.fundResults.reduce((s,r)=>s+r.taxInv,0);
+  const infF = inflationFactor(simYears);
+  const realTotal = res.grandTotal / infF;
+  const realInvested = res.realInvested;
+  const realGain = realTotal - realInvested;
+  const realGainPct = realInvested>0 ? Math.round((realTotal/realInvested - 1) * 100) : 0;
+  const realTaxSaved = taxSaved / infF;
+  const realRow = opts.inflation.on;
+  const m2l = res.monthsToLimit;
+  const y2l = m2l !== null ? (m2l/12).toFixed(1) : '∞';
+
+  let topNotes = '';
+  if (!nisaCap) topNotes += `<div class="tax-note">${t.tax_note}</div>`;
+  const overAnnual = active.some(a => getFundFirstYearYen(a.fundIdx, a.monthly) > (a.quota==='tsumitate'?NISA_ANNUAL_TSUMITATE:NISA_ANNUAL_GROWTH));
+  if (overAnnual) topNotes += `<div class="info-note">${t.quota_note}</div>`;
+  document.getElementById('tax-area').innerHTML = topNotes;
+
+  document.getElementById('stats-area').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat main">
+        <div class="s-lbl">${simYears}${t.yr_after} ${t.s_total}</div>
+        <div class="s-val">${fmt(res.grandTotal)}</div>
+        <div class="s-gain">＋${fmt(gain)} (+${gainPct}%)</div>
+        ${realRow ? `<div class="s-real">${t.s_real}: ${fmt(realTotal)} (＋${fmt(realGain)}, +${realGainPct}%)</div>` : ''}
+      </div>
+      <div class="stat">
+        <div class="s-lbl">${t.s_invested}</div>
+        <div class="s-val">${fmtPlain(res.grandInvested)}</div>
+        <div class="s-sub">${t.s_nisa}: <b>${fmtPlain(nisaInvTotal)}</b></div>
+        ${taxInvTotal>0 ? `<div class="s-sub" style="color:#EF4444">${t.s_tax}: <b>${fmtPlain(taxInvTotal)}</b></div>` : ''}
+        ${realRow ? `<div class="s-real">${t.s_real}: ${fmt(realInvested)}</div>` : ''}
+      </div>
+      <div class="stat tax">
+        <div class="s-lbl">${t.s_taxsav}</div>
+        <div class="s-val" style="color:#059669">${fmt(Math.max(0,taxSaved))}</div>
+        <div class="s-sub">${t.s_taxsav_sub}: ${fmt(resTax.grandTotal)}</div>
+        ${realRow ? `<div class="s-real">${t.s_real}: ${fmt(realTaxSaved)}</div>` : ''}
+      </div>
+      <div class="stat">
+        <div class="s-lbl">${t.s_limit}</div>
+        <div class="s-val" style="font-size:18px">${y2l}<span style="font-size:12px;font-weight:500">${t.yr_after}</span></div>
+        <div class="s-sub">${m2l !== null ? (m2l===0?'即達':`${m2l}${t.s_limit_sub} ${y2l}${t.s_limit_sub2}`) : '∞'}</div>
+      </div>
+    </div>`;
+}
+
+// ===================================================
+// RENDER: BREAKDOWN
+// ===================================================
+function renderBreakdown(active) {
+  const t = T[lang];
+  const box = document.getElementById('bkd-area');
+  if (active.length <= 1) { box.innerHTML = ''; return; }
+  const res = cachedSim;
+  const rows = active.map((a, i) => {
+    const f = FD[a.fundIdx];
+    const r = res.fundResults[i];
+    const pct = res.grandTotal>0 ? Math.round(r.total / res.grandTotal * 100) : 0;
+    return `<div class="bkd-row">
+      <div class="bkd-dot" style="background:${f.color}"></div>
+      <div class="bkd-name">${lang==='ja' ? f.tag : f.tagZh} (${a.monthly}${t.man}/月·${a.rate}%·${a.quota==='tsumitate'?t.q_tsumitate:t.q_growth})</div>
+      <div>
+        <span class="bkd-nisa">${fmt(r.nisaFinal)}</span>
+        ${r.taxFinal > 0 ? `<span class="bkd-tax">+${fmt(r.taxFinal)}</span>` : ''}
+        <span class="bkd-pct">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+  box.innerHTML = `<div class="bkd">
+    <div class="bkd-title">${t.bkd_title}</div>${rows}
+    <div class="bkd-row total-row">
+      <div class="bkd-dot" style="background:#4F46E5"></div>
+      <div class="bkd-name" style="font-weight:600">${t.bkd_total}</div>
+      <div><span class="bkd-nisa" style="color:#4F46E5">${fmt(res.grandTotal)}</span></div>
+    </div></div>`;
+}
+
+// ===================================================
+// RENDER: CHART
+// ===================================================
+function renderChart(active) {
+  const canvas = document.getElementById('chart-c');
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  const res = cachedSim;
+  const labels = Array.from({length: simYears + 1}, (_, i) => i);
+  const datasets = [];
+  if (active.length > 1) {
+    active.forEach((a, i) => {
+      const f = FD[a.fundIdx];
+      datasets.push({
+        label: lang==='ja' ? f.tag : f.tagZh, data: res.perSeries[i],
+        borderColor: f.color, borderWidth: 1.5, borderDash: [4,3],
+        pointRadius: 0, fill: false, tension: 0.35
+      });
+    });
+  }
+  datasets.push({
+    label: lang==='ja' ? '合計' : '合计', data: res.totalSeries,
+    borderColor: '#4F46E5', borderWidth: 2.5, pointRadius: 0,
+    fill: {target:'origin', above:'rgba(79,70,229,0.06)'}, tension: 0.35
+  });
+  const t = T[lang];
+  let legendHtml = '';
+  if (active.length > 1) {
+    legendHtml = active.map(a => {
+      const f = FD[a.fundIdx];
+      return `<span class="cl-item"><span class="cl-line" style="background:${f.color}"></span>${lang==='ja'?f.tag:f.tagZh}</span>`;
+    }).join('');
+  }
+  legendHtml += `<span class="cl-item"><span class="cl-line" style="background:#4F46E5"></span>${lang==='ja'?'合計':'合计'}</span>`;
+  document.getElementById('chart-legend').innerHTML = legendHtml;
+  chartInst = new Chart(canvas, {
+    type:'line', data:{ labels, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{display:false},
+        tooltip:{ callbacks:{
+          label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.raw)}`,
+          title: tts => `${tts[0].label}${t.yr_after}`
+        }}
+      },
+      scales:{
+        x:{ ticks:{font:{size:10}, callback:(v,i)=> i%5===0 ? `${i}${t.yr_after}` : ''}, grid:{display:false}},
+        y:{ ticks:{font:{size:10}, callback: v => {
+          if (v >= 100_000_000) return (v/100_000_000).toFixed(1)+(lang==='ja'?'億':'亿');
+          if (v >= 10_000) return Math.round(v/10000)+(lang==='ja'?'万':'万');
+          return v;
+        }}, grid:{color:'rgba(100,116,139,0.07)'}}
+      }
+    }
+  });
+}
+
+// ===================================================
+// STAGE STATS
+// ===================================================
+function computeStageStats() {
+  const active = getActive();
+  if (active.length === 0) return [];
+  const r = simulate(active, simYears, nisaCap, freq, false, {trackStages: true});
+  if (!r.stageAgg) return [];
+  const result = [];
+  const init = r.stageAgg[-1];
+  result.push({
+    isInit: true,
+    periods: init.periods,
+    startYear: init.startYr, endYear: init.endYr,
+    perFund: init.perFund, perFundNisa: init.perFundNisa, perFundTax: init.perFundTax
+  });
+  stages.forEach((stg, i) => {
+    const sa = r.stageAgg[i];
+    result.push({
+      isInit: false, stageIdx: i, stage: stg,
+      periods: sa.periods,
+      startYear: sa.startYr, endYear: sa.endYr,
+      perFund: sa.perFund, perFundNisa: sa.perFundNisa, perFundTax: sa.perFundTax
+    });
+  });
+  return result;
+}
+
+// ===================================================
+// RENDER: STAGES
+// ===================================================
+function renderStages() {
+  const t = T[lang];
+  const initialMonthly = FD.map((f,i) => fs[i].enabled ? fs[i].monthly : 0);
+  if (!cachedSim) ensureCache();
+  const stats = computeStageStats();
+  const fmtRange = (st) => {
+    if (st.periods === 0) return lang==='ja'?'未適用':'未应用';
+    const s = st.startYear === 0 ? '0' : st.startYear.toFixed(1);
+    const e = st.endYear.toFixed(1);
+    return `Year ${s} ~ ${e}`;
+  };
+  const fmtFundPrincipal = (st) => {
+    const parts = FD.map((f,fi) => {
+      const yen = st.perFund?.[fi] || 0;
+      if (yen === 0) return null;
+      const nisaYen = st.perFundNisa?.[fi] || 0;
+      const taxYen  = st.perFundTax?.[fi]  || 0;
+      let detail = '';
+      if (taxYen > 0) detail = ` <span style="font-size:9px;color:#94A3B8">(NISA:${fmt(nisaYen)} + ${lang==='ja'?'課税':'课税'}:${fmt(taxYen)})</span>`;
+      return `<span style="color:${f.color}"><span class="stage-fund-dot" style="background:${f.color};display:inline-block;margin-right:3px"></span>${lang==='ja'?f.tag:f.tagZh}: <b>${fmt(yen)}</b>${detail}</span>`;
+    }).filter(Boolean);
+    const totalYen = FD.reduce((s,f,fi) => s + (st.perFund?.[fi] || 0), 0);
+    const totalNisa = FD.reduce((s,f,fi) => s + (st.perFundNisa?.[fi] || 0), 0);
+    const totalTax  = FD.reduce((s,f,fi) => s + (st.perFundTax?.[fi]  || 0), 0);
+    if (parts.length === 0) return `<span style="color:#94A3B8">${lang==='ja'?'投資なし':'无投资'}</span>`;
+    let totalDetail = '';
+    if (totalTax > 0) totalDetail = ` <span style="font-size:9px;color:#94A3B8">(NISA:${fmt(totalNisa)} + ${lang==='ja'?'課税':'课税'}:${fmt(totalTax)})</span>`;
+    return `${parts.join(' / ')} <span style="color:#4F46E5;font-weight:700;margin-left:8px">${lang==='ja'?'計':'合计'} ${fmt(totalYen)}${totalDetail}</span>`;
+  };
+
+  const initFundsHtml = FD.map((f, i) => {
+    if (!fs[i].enabled && initialMonthly[i] === 0) return '';
+    return `<div class="stage-fund-input" style="background:transparent;border-color:#C7D2FE">
+      <span class="stage-fund-dot" style="background:${f.color}"></span>
+      <span class="stage-fund-name">${lang==='ja'?f.tag:f.tagZh}</span>
+      <b style="color:${f.color}">${initialMonthly[i]}${t.man}</b>
+    </div>`;
+  }).join('');
+  let html = `<div class="stage-card init">
+    <div class="stage-hd">
+      <span class="stage-name init">${t.stages_init}</span>
+      <span class="stage-trig-grp">${t.stages_init_note}</span>
+    </div>
+    <div class="stage-funds">${initFundsHtml}</div>
+    <div class="stage-stats">
+      <span class="stage-stats-lbl">${lang==='ja'?'適用期間':'适用期间'}: <b>${fmtRange(stats[0])}</b></span>
+      <span class="stage-stats-lbl">${lang==='ja'?'期間元本':'期间本金'}: ${fmtFundPrincipal(stats[0])}</span>
+    </div>
+  </div>`;
+
+  if (stages.length === 0) {
+    html += `<div class="stage-note">${t.stages_no}</div>`;
+  } else {
+    stages.forEach((stg, sidx) => {
+      const stageNo = sidx + 2;
+      const fundsHtml = FD.map((f, fi) => {
+        const isFundActive = fs[fi].enabled || initialMonthly[fi] > 0;
+        if (!isFundActive) return '';
+        const cur = stg.monthlies[fi] !== undefined ? stg.monthlies[fi] : initialMonthly[fi];
+        return `<div class="stage-fund-input">
+          <span class="stage-fund-dot" style="background:${f.color}"></span>
+          <span class="stage-fund-name">${lang==='ja'?f.tag:f.tagZh}</span>
+          <input type="number" class="stage-fund-amt" value="${cur}" min="0" max="30" step="1"
+            onchange="setStageMonthly(${stg.id},${fi},this.value)">
+          <span style="font-size:10px;color:#64748B">${t.man}</span>
+        </div>`;
+      }).join('');
+      const isYear = stg.triggerType === 'year';
+      const stStat = stats[sidx+1];
+      html += `<div class="stage-card">
+        <div class="stage-hd">
+          <span class="stage-name">${t.stage_lbl} ${stageNo}</span>
+          <div class="stage-trig-grp">
+            <span style="font-size:11px;color:#64748B">${t.stages_trig}:</span>
+            <label class="stage-trig-radio">
+              <input type="radio" name="trig-${stg.id}" ${isYear?'checked':''} onchange="setStageTrigger(${stg.id},'year')">
+              ${t.stages_trig_year}
+              <input type="number" class="stage-trig-yrnum" value="${isYear?stg.triggerValue:5}" min="1" max="50"
+                ${!isYear?'disabled':''} onchange="setStageTriggerValue(${stg.id},this.value)">
+              ${t.stages_trig_year_after}
+            </label>
+            <label class="stage-trig-radio">
+              <input type="radio" name="trig-${stg.id}" ${!isYear?'checked':''} onchange="setStageTrigger(${stg.id},'nisaFull')">
+              ${t.stages_trig_nisa}
+            </label>
+          </div>
+          <button class="stage-del-btn" onclick="delStage(${stg.id})">${t.stages_del}</button>
+        </div>
+        <div class="stage-funds">${fundsHtml}</div>
+        <div class="stage-stats">
+          <span class="stage-stats-lbl">${lang==='ja'?'適用期間':'适用期间'}: <b>${fmtRange(stStat)}</b></span>
+          <span class="stage-stats-lbl">${lang==='ja'?'期間元本':'期间本金'}: ${fmtFundPrincipal(stStat)}</span>
+        </div>
+      </div>`;
+    });
+  }
+
+  html += `<button class="stage-add-btn" onclick="addStage()" ${stages.length>=4?'disabled':''}>${t.stages_add}</button>
+    <div class="stage-note">${t.stages_active}<br>${t.stages_max}<br>${lang==='ja'?'※ 期間元本はステップアップ反映済・stage順序の最後にトリガーされたものが優先':'※ 期间本金已含梯度递增·最后触发的stage优先'}</div>`;
+  document.getElementById('stages-body').innerHTML = html;
+}
+
+function addStage(){
+  if (stages.length >= 4) return;
+  const initialMonthly = FD.map((f,i) => fs[i].enabled ? fs[i].monthly : 0);
+  const ms = {};
+  FD.forEach((f, i) => { if (fs[i].enabled || initialMonthly[i] > 0) ms[i] = initialMonthly[i]; });
+  const maxYr = stages.filter(s=>s.triggerType==='year').reduce((m,s)=>Math.max(m, s.triggerValue), 0);
+  stages.push({
+    id: stageIdCounter++,
+    triggerType: 'year',
+    triggerValue: maxYr > 0 ? maxYr + 5 : 10,
+    monthlies: ms
+  });
+  invalidateCache();
+  renderStages();
+  scheduleRender();
+}
+function delStage(id){
+  stages = stages.filter(s => s.id !== id);
+  invalidateCache();
+  renderStages();
+  scheduleRender();
+}
+function setStageTrigger(id, type){
+  const s = stages.find(x => x.id === id); if (!s) return;
+  s.triggerType = type;
+  invalidateCache();
+  renderStages();
+  scheduleRender();
+}
+function setStageTriggerValue(id, v){
+  const s = stages.find(x => x.id === id); if (!s) return;
+  s.triggerValue = Math.max(1, Math.min(50, parseInt(v)||1));
+  invalidateCache();
+  renderStages();
+  scheduleRender();
+}
+function setStageMonthly(id, fundIdx, v){
+  const s = stages.find(x => x.id === id); if (!s) return;
+  s.monthlies[fundIdx] = Math.max(0, Math.min(30, parseInt(v)||0));
+  invalidateCache();
+  renderStages();
+  scheduleRender();
+}
+
+// ===================================================
+// RENDER: SCENARIO TABLE
+// ===================================================
+function renderScen() {
+  const t = T[lang];
+  const active = getActive();
+  if (active.length === 0) return;
+  const SCENS = [
+    { name: t.scen_c, idx: 0 }, { name: t.scen_b, idx: 1 },
+    { name: t.scen_o, idx: 2 }, { name: t.scen_x, idx: -1, isCurr: true }
+  ];
+  let html = `<div class="scen-wrap"><table class="scen"><thead><tr>
+    <th>${t.scen_title}</th><th>${t.scen_rate}</th>
+    ${active.length > 1 ? active.map(a => `<th class="r">${lang==='ja'?FD[a.fundIdx].tag:FD[a.fundIdx].tagZh}</th>`).join('') : ''}
+    <th class="r">${t.scen_total}</th><th class="r">${t.scen_months}</th>
+  </tr></thead><tbody>`;
+  SCENS.forEach(sc => {
+    const rateArr = active.map(a => sc.isCurr ? a.rate : FD[a.fundIdx].scenRates[sc.idx]);
+    const rateLabel = active.map((a,i) => `${lang==='ja' ? FD[a.fundIdx].tag : FD[a.fundIdx].tagZh} ${rateArr[i]}%`).join(' / ');
+    const simFunds = active.map((a,i) => ({...a, rate:rateArr[i]}));
+    const r = simulate(simFunds, simYears, nisaCap, freq, false);
+    const gainPct = r.grandInvested>0 ? Math.round((r.grandTotal/r.grandInvested - 1) * 100) : 0;
+    const mLbl = r.monthsToLimit !== null ? (r.monthsToLimit===0?'即':`${r.monthsToLimit}${t.month_unit}`) : '∞';
+    html += `<tr class="${sc.isCurr ? 'curr-row' : ''}">
+      <td>${sc.name}${sc.isCurr ? `<span class="curr-badge">★</span>` : ''}</td>
+      <td><span class="scen-rate">${rateLabel}</span></td>
+      ${active.length > 1 ? r.fundResults.map(fr => `<td class="r">${fmt(fr.total)}</td>`).join('') : ''}
+      <td class="r"><strong>${fmt(r.grandTotal)}</strong><br><span style="font-size:10px;color:#059669">+${gainPct}%</span></td>
+      <td class="r">${mLbl}</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('scen-body').innerHTML = html;
+}
+
+// ===================================================
+// RENDER: MONTE CARLO
+// ===================================================
+function scheduleMC() {
+  if (mcTimer) clearTimeout(mcTimer);
+  const t = T[lang];
+  document.getElementById('mc-body').innerHTML = `<div class="mc-hd">
+    <span class="mc-runs-lbl"><b>${MC_RUNS}</b> ${t.mc_runs} × 3${lang==='ja'?'頻度':'频率'}</span>
+    <span class="mc-loading">${t.mc_calc}</span></div>`;
+  mcTimer = setTimeout(() => runAndRenderMC(), 250);
+}
+function runAndRenderMC() {
+  const t = T[lang];
+  const active = getActive();
+  if (active.length === 0) return;
+  const freqs = ['monthly','weekly','daily'];
+  const freqLabels = {monthly:t.freq_m, weekly:t.freq_w, daily:t.freq_d};
+  const periodCounts = {monthly:simYears*12, weekly:simYears*52, daily:simYears*252};
+  const results = freqs.map(fk => ({
+    freq: fk, label: freqLabels[fk],
+    perInvest: fmtPerInvest(active.reduce((s,a)=>s+a.monthly,0), fk),
+    mc: runMC(active, simYears, nisaCap, fk, MC_RUNS),
+    isCurr: fk === freq
+  }));
+  const allMin = Math.min(...results.map(r => r.mc.p5));
+  const allMax = Math.max(...results.map(r => r.mc.p95));
+  const scale = v => allMax > allMin ? (v - allMin) / (allMax - allMin) * 100 : 50;
+  const infF = inflationFactor(simYears);
+  const realSuffix = (v) => opts.inflation.on ? ` <span style="color:#7C3AED;font-weight:600">(${t.s_real}: ${fmt(v/infF)})</span>` : '';
+  let html = `<div class="mc-hd">
+    <span class="mc-runs-lbl"><b>${MC_RUNS}</b> ${t.mc_runs} × 3${lang==='ja'?'頻度':'频率'}</span>
+  </div><div class="mc-rows">`;
+  results.forEach(r => {
+    const mc = r.mc;
+    html += `<div class="mc-row ${r.isCurr?'curr':''}">
+      <div class="mc-row-hd">
+        <div><span class="mc-freq-name">${r.label}</span>${r.isCurr ? `<span class="mc-curr-badge">★</span>` : ''}
+          <span class="mc-freq-sub" style="margin-left:8px">${t.mc_per_invest}: <b>${r.perInvest}</b></span></div>
+        <span class="mc-freq-sub">${periodCounts[r.freq].toLocaleString()} ${lang==='ja'?'回投資':'次定投'}</span>
+      </div>
+      <div class="mc-stats">
+        <div class="mc-stat"><div class="mc-stat-lbl">${t.mc_mean}</div><div class="mc-stat-val">${fmt(mc.mean)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-lbl">${t.mc_median}</div><div class="mc-stat-val mid">${fmt(mc.median)}${realSuffix(mc.median)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-lbl">${t.mc_std}</div><div class="mc-stat-val">${fmt(mc.std)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-lbl">${t.mc_p5}</div><div class="mc-stat-val bad">${fmt(mc.p5)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-lbl">${t.mc_p95}</div><div class="mc-stat-val good">${fmt(mc.p95)}</div></div>
+      </div>
+      <div class="rb-wrap"><div class="rb-axis"></div>
+        <div class="rb-fill" style="left:${scale(mc.p5)}%;width:${Math.max(1,scale(mc.p95)-scale(mc.p5))}%"></div>
+        <div class="rb-marker" style="left:${scale(mc.median)}%" data-lbl="${fmt(mc.median)}"></div>
+        <div class="rb-tick" style="left:0">${fmt(allMin)}</div>
+        <div class="rb-tick" style="right:0">${fmt(allMax)}</div>
+      </div></div>`;
+  });
+  html += '</div>';
+  document.getElementById('mc-body').innerHTML = html;
+}
+
+// ===================================================
+// RENDER: GOAL SEEK
+// ===================================================
+function renderGoalSeek() {
+  const t = T[lang];
+  const active = getActive();
+  const targetYenBase = goalSeekState.amount * (goalSeekState.unit==='oku' ? 100_000_000 : 10_000);
+  const targetYen = opts.inflation.on ? targetYenBase * inflationFactor(goalSeekState.years) : targetYenBase;
+  const gsYears = goalSeekState.years;
+  let resultHtml = '';
+  if (active.length === 0) {
+    resultHtml = `<div class="gs-r-lbl">${t.nofund}</div>`;
+  } else {
+    const r = goalSeek(active, targetYen, gsYears, nisaCap, freq);
+    const currentTotal = active.reduce((s,a)=>s+a.monthly,0);
+    if (r && r.unreachable) {
+      // 改进6: 当 nisaCap=ON 时无法达成的原因是 NISA 上限封顶，给出可行的解决方向
+      const capHint = nisaCap
+        ? (lang==='ja'
+            ? '<div class="gs-r-sub" style="color:#D97706;margin-top:4px">※ 「1800万到達で積立停止」がONのため、生涯投資元本が1800万円に制限されます。目標額が大きすぎる場合は、(a)スイッチをOFFにして特定口座でも継続投資、(b)期間を延長、(c)想定利率を上げる、のいずれかをご検討ください。</div>'
+            : '<div class="gs-r-sub" style="color:#D97706;margin-top:4px">※ 因「1800万满额停投」开关为ON，终身本金被限制在 1800 万。若目标过大，可：(a) 关闭开关让超额部分进入普通账户继续投资；(b) 延长投资期间；(c) 提高预期年化率。</div>')
+        : (lang==='ja'
+            ? '<div class="gs-r-sub" style="margin-top:4px">※ 200万/月の最大値でも届きません。期間を延長するか想定利率の見直しをご検討ください。</div>'
+            : '<div class="gs-r-sub" style="margin-top:4px">※ 即使月投 200 万也无法达成。请考虑延长期间或调整预期年化率。</div>');
+      resultHtml = `<div class="gs-r-lbl">${t.gs_required}</div>
+        <div class="gs-r-val" style="color:#EF4444">${t.gs_unreach}</div>
+        <div class="gs-r-sub">${t.gs_now}: ${currentTotal}${t.man}/月</div>
+        ${capHint}`;
+    } else if (r) {
+      const need = r.totalMonthly;
+      const diff = need - currentTotal;
+      const diffStr = diff >= 0 ? `+${diff.toFixed(2)}${t.man}` : `${diff.toFixed(2)}${t.man}`;
+      resultHtml = `<div class="gs-r-lbl">${t.gs_required} (${gsYears}${t.yr_unit})</div>
+        <div class="gs-r-val">${need.toFixed(2)}${t.man}/月</div>
+        <div class="gs-r-sub">${t.gs_now}: ${currentTotal}${t.man} → ${t.gs_diff}: <b class="${diff>0?'warn':''}">${diffStr}</b></div>
+        ${opts.inflation.on ? `<div class="gs-r-sub" style="color:#7C3AED">${t.gs_real_target}<br>${lang==='ja'?'名目目標':'名义目标'}: ${fmt(targetYen)}</div>` : ''}
+        <div class="gs-r-sub" style="font-size:9px;color:#94A3B8">${t.gs_keep_ratio}</div>`;
+    }
+  }
+  document.getElementById('gs-body').innerHTML = `<div class="gs-card">
+    <div class="gs-inputs">
+      <label>${t.gs_target}
+        <input type="number" class="gs-num" value="${goalSeekState.amount}" step="0.5" min="0.1" onchange="setGSAmt(this.value)">
+        <select class="gs-sel" onchange="setGSUnit(this.value)">
+          <option value="oku" ${goalSeekState.unit==='oku'?'selected':''}>${t.gs_unit_oku}</option>
+          <option value="man" ${goalSeekState.unit==='man'?'selected':''}>${t.gs_unit_man}</option>
+        </select></label>
+      <label>${t.gs_year}
+        <input type="number" class="gs-num" value="${goalSeekState.years}" step="1" min="1" max="50" onchange="setGSYr(this.value)">
+        <span style="font-size:11px;color:#64748B">${t.yr_unit}</span></label>
+    </div>
+    <div class="gs-result">${resultHtml}</div></div>`;
+}
+
+// ===================================================
+// RENDER: WITHDRAWAL
+// ===================================================
+function renderWithdrawal() {
+  const t = T[lang];
+  if (!cachedSim) ensureCache();
+  const sim = cachedSim;
+  if (!sim) return;
+  const corpus = sim.grandTotal;
+  const annualWd = corpus * wdState.rate / 100;
+  const infRate = opts.inflation.on ? opts.inflation.rate : 2;
+  const det = simulateWithdrawal(corpus, annualWd, wdState.years, wdState.ret, wdState.infadj, infRate);
+  const detSafe = det.depleteYear === null;
+  const useMCWd = wdState.useMC;
+  const mc = useMCWd ? simulateWithdrawalMC(corpus, annualWd, wdState.years, wdState.ret, wdState.vol, wdState.infadj, infRate, 1000, 30) : null;
+
+  let mcStatsHtml = '';
+  if (useMCWd && mc) {
+    const successPct = (mc.successRate*100).toFixed(1);
+    const depletePct = (100 - mc.successRate*100).toFixed(1);
+    const successCol = mc.successRate >= 0.95 ? '#059669' : (mc.successRate >= 0.80 ? '#D97706' : '#EF4444');
+    mcStatsHtml = `
+      <div class="wd-result-grid" style="margin-top:8px">
+        <div class="wd-stat" style="background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border-color:#C7D2FE">
+          <div class="wd-stat-lbl">${t.wd_success}</div>
+          <div class="wd-stat-val" style="color:${successCol};font-size:20px">${successPct}%</div>
+          <div class="wd-stat-lbl" style="margin-top:3px">${t.wd_deplete_rate}: <b style="color:#EF4444">${depletePct}%</b></div>
+        </div>
+        <div class="wd-stat"><div class="wd-stat-lbl">${t.wd_median_final}</div><div class="wd-stat-val mid" style="color:#4F46E5">${fmt(mc.medianFinal)}</div></div>
+        <div class="wd-stat"><div class="wd-stat-lbl">${t.wd_p5_final}</div><div class="wd-stat-val" style="color:#EF4444">${fmt(mc.p5Final)}</div></div>
+        <div class="wd-stat"><div class="wd-stat-lbl">${t.wd_p95_final}</div><div class="wd-stat-val" style="color:#059669">${fmt(mc.p95Final)}</div></div>
+        ${mc.medianDeplete ? `<div class="wd-stat"><div class="wd-stat-lbl">${t.wd_median_deplete}</div><div class="wd-stat-val alert">${mc.medianDeplete}${t.yr_unit}</div></div>` : ''}
+        ${mc.earlyDeplete ? `<div class="wd-stat"><div class="wd-stat-lbl">${t.wd_early_deplete}</div><div class="wd-stat-val alert">${mc.earlyDeplete}${t.yr_unit}</div></div>` : ''}
+      </div>
+      <div style="font-size:10px;color:#92400E;background:#FFF7ED;border:1px solid #FDE68A;padding:8px 12px;border-radius:8px;margin-top:8px;line-height:1.5">${t.wd_mc_note}</div>`;
+  }
+
+  document.getElementById('wd-body').innerHTML = `
+    <div class="wd-inputs">
+      <label>${t.wd_corpus}: <b style="color:#4F46E5">${fmt(corpus)}</b></label>
+      <label>${t.wd_rate}<input type="number" class="wd-num" value="${wdState.rate}" step="0.5" min="1" max="20" onchange="setWdRate(this.value)">% /${t.yr_unit}</label>
+      <label>${t.wd_yr}<input type="number" class="wd-num" value="${wdState.years}" step="1" min="5" max="60" onchange="setWdYr(this.value)">${t.yr_unit}</label>
+      <label>${t.wd_ret}<input type="number" class="wd-num" value="${wdState.ret}" step="0.5" min="0" max="15" onchange="setWdRet(this.value)">% /${t.yr_unit}</label>
+      <label>${t.wd_vol}<input type="number" class="wd-num" value="${wdState.vol}" step="1" min="0" max="40" onchange="setWdVol(this.value)">%</label>
+      <label><input type="checkbox" ${wdState.infadj?'checked':''} onchange="setWdInfAdj(this.checked)">${t.wd_infadj} (${infRate}%)</label>
+      <label><input type="checkbox" ${useMCWd?'checked':''} onchange="setWdMC(this.checked)"><b>${t.wd_mc}</b></label>
+    </div>
+    <div style="font-size:10.5px;color:#64748B;width:100%;margin-top:-6px;margin-bottom:10px">${t.wd_ret_note}</div>
+    <div class="wd-result-grid">
+      <div class="wd-stat"><div class="wd-stat-lbl">${t.wd_initial}</div><div class="wd-stat-val">${fmt(annualWd)}</div>
+        <div class="wd-stat-lbl" style="margin-top:3px">${t.wd_monthly}: <b>${fmt(annualWd/12)}</b></div></div>
+      <div class="wd-stat"><div class="wd-stat-lbl">${lang==='ja'?'確定':'确定'} ${t.wd_lastyr}</div><div class="wd-stat-val ${detSafe?'ok':'alert'}">${fmt(Math.max(0,det.finalBalance))}</div></div>
+      <div class="wd-stat"><div class="wd-stat-lbl">${lang==='ja'?'確定':'确定'} ${detSafe?t.wd_safe:t.wd_deplete}</div><div class="wd-stat-val ${detSafe?'ok':'alert'}">${detSafe ? `${wdState.years}${t.yr_unit}+` : `${det.depleteYear}${t.yr_unit}`}</div></div>
+    </div>
+    ${mcStatsHtml}
+    <div class="wd-chart-wrap" style="height:240px;margin-top:10px"><canvas id="wd-chart-c"></canvas></div>`;
+
+  if (wdChartInst) { wdChartInst.destroy(); wdChartInst = null; }
+  const canvas = document.getElementById('wd-chart-c');
+  const datasets = [];
+  if (useMCWd && mc) {
+    mc.paths.forEach((path, idx) => {
+      datasets.push({
+        label: 'path'+idx, data: path,
+        borderColor: idx === 0 ? 'rgba(239,68,68,0.4)' : 'rgba(100,116,139,0.18)',
+        borderWidth: 0.8, pointRadius: 0, fill: false, tension: 0.2, hidden: false
+      });
+    });
+  }
+  datasets.push({
+    label: lang==='ja'?'確定':'确定', data: det.balanceSer,
+    borderColor: detSafe?'#059669':'#EF4444',
+    backgroundColor: 'transparent',
+    borderWidth: 2.5, pointRadius: 0, fill: false, tension: 0.3
+  });
+  wdChartInst = new Chart(canvas, {
+    type:'line',
+    data:{ labels: det.balanceSer.map((_,i)=>i), datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{enabled:false}
+      },
+      scales:{
+        x:{ticks:{font:{size:9}, callback:(v,i)=> i%5===0?`${i}${t.yr_after}`:''}, grid:{display:false}},
+        y:{ticks:{font:{size:9}, callback: v => v>=10000?Math.round(v/10000)+(lang==='ja'?'万':'万'):v}, grid:{color:'rgba(100,116,139,0.07)'}, beginAtZero:true}
+      }
+    }
+  });
+}
+
+// ===================================================
+// RENDER: YEARLY DETAIL
+// ===================================================
+function renderYearly() {
+  const t = T[lang];
+  const active = getActive();
+  if (active.length === 0) return;
+  const r = simulate(active, simYears, nisaCap, freq, false, {includeYearly: true});
+  const infF = (y) => inflationFactor(y);
+  const useInf = opts.inflation.on;
+  // 动态涨跌开启时，"当年涨跌"列才有真实波动；否则等于设定的几何收益率
+  const dynamicOn = opts.stress.on;
+  let html = `<div class="yr-tbl-wrap"><table class="yr-tbl"><thead><tr>
+    <th>${t.yr_h_year}</th>
+    <th>${t.yr_h_inv}</th>
+    <th>${t.yr_h_eval}</th>
+    <th>${t.yr_h_gain}</th>
+    <th>${t.yr_h_gainpct}</th>
+    <th title="${dynamicOn?(lang==='ja'?'動的変動シミュ：当年実績騰落率':'动态涨跌模拟：当年实绩涨跌率'):(lang==='ja'?'動的変動シミュOFF時は設定年率と同じ':'未开启动态涨跌时与设置年化率一致')}">${t.yr_h_actret}${dynamicOn?'':' <span style="font-size:9px;color:#94A3B8">(OFF)</span>'}</th>
+    <th>${t.yr_h_nisaleft}</th>
+    <th>${t.yr_h_tsumleft}</th>
+    <th>${t.yr_h_growthleft}</th>
+  </tr></thead><tbody>`;
+  r.yearlyDetail.forEach(d => {
+    const gainPct = d.invested>0 ? ((d.eval/d.invested - 1)*100).toFixed(1) : '0.0';
+    const realSuffix = useInf ? ` <span style="color:#7C3AED;font-size:9px">(${fmt(d.eval/infF(d.year))})</span>` : '';
+    const nisaUsed = NISA_LIMIT_TOTAL - d.nisaLeft;
+    const tsumUsed = NISA_ANNUAL_TSUMITATE - Math.max(0, d.tsumLeft);
+    const growthUsed = NISA_ANNUAL_GROWTH - Math.max(0, d.growthLeft);
+    const usedFmt = (used, total) => `<span style="color:#4F46E5;font-weight:600">${fmtPlain(used)}</span><span style="font-size:9px;color:#94A3B8"> / ${fmtPlain(total)}</span>`;
+    // 当年涨跌率（Modified Dietz），值越极端颜色越饱和
+    let actRetCell = '<span style="color:#CBD5E0">—</span>';
+    if (d.actualReturn !== null && isFinite(d.actualReturn)) {
+      const ar = d.actualReturn * 100;
+      const col = ar >= 0 ? '#059669' : '#EF4444';
+      const weight = Math.abs(ar) > 15 ? 'font-weight:700' : '';
+      actRetCell = `<span style="color:${col};${weight}">${ar>=0?'+':''}${ar.toFixed(1)}%</span>`;
+    }
+    html += `<tr>
+      <td>${d.year}</td>
+      <td>${fmt(d.invested)}</td>
+      <td>${fmt(d.eval)}${realSuffix}</td>
+      <td style="color:${d.gain>=0?'#059669':'#EF4444'}">${d.gain>=0?'+':''}${fmt(d.gain)}</td>
+      <td style="color:${d.gain>=0?'#059669':'#EF4444'}">${d.gain>=0?'+':''}${gainPct}%</td>
+      <td>${actRetCell}</td>
+      <td style="font-size:10.5px">${usedFmt(nisaUsed, NISA_LIMIT_TOTAL)}</td>
+      <td style="font-size:10px">${usedFmt(tsumUsed, NISA_ANNUAL_TSUMITATE)}</td>
+      <td style="font-size:10px">${usedFmt(growthUsed, NISA_ANNUAL_GROWTH)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('yearly-body').innerHTML = html;
+}
+
+// ===================================================
+// RENDER: SENSITIVITY
+// ===================================================
+function renderSensitivity() {
+  const t = T[lang];
+  const active = getActive();
+  if (active.length === 0) return;
+  if (!cachedSim) ensureCache();
+  if (!cachedSim) return;
+  const baseline = cachedSim.grandTotal;
+  const sens = runSensitivity(active, baseline);
+  const maxAbs = Math.max(...sens.flatMap(s => [Math.abs(s.minus), Math.abs(s.plus)]), 1);
+  let html = `<div class="sens-baseline">${t.sens_base}: <b>${fmt(baseline)}</b></div><div class="sens-rows">`;
+  sens.forEach(s => {
+    const negW = Math.abs(s.minus) / maxAbs * 100;
+    const posW = Math.abs(s.plus) / maxAbs * 100;
+    const negBar = s.minus < 0 ?
+      `<div class="tor-bar neg" style="width:${negW}%">${s.minus.toFixed(1)}%</div>` :
+      `<div class="tor-bar pos" style="width:${negW}%;margin-left:auto">${s.minus>0?'+':''}${s.minus.toFixed(1)}%</div>`;
+    const posBar = s.plus > 0 ?
+      `<div class="tor-bar pos" style="width:${posW}%">+${s.plus.toFixed(1)}%</div>` :
+      `<div class="tor-bar neg" style="width:${posW}%;margin-right:auto">${s.plus.toFixed(1)}%</div>`;
+    html += `<div class="tor-row">
+      <span class="tor-name">${s.name}</span>
+      <div class="tor-bars">
+        <div class="tor-neg-area">${s.minus < 0 ? negBar : ''}</div>
+        <div class="tor-pos-area">${s.plus > 0 ? posBar : ''}</div>
+      </div>
+    </div>`;
+  });
+  html += `</div><div class="sens-baseline" style="background:transparent;color:#94A3B8;font-weight:500;font-size:10px;margin-top:10px">${t.sens_note}</div>`;
+  document.getElementById('sens-body').innerHTML = html;
+}
+
+// ===================================================
+// RENDER: BACKTEST
+// ===================================================
+function renderBacktest() {
+  const t = T[lang];
+  const active = getActive();
+  if (active.length === 0) return;
+  const bt = runBacktest(active, backState.period);
+  const endYear = HIST_START_YEAR + HIST_SP500.length - 1;
+  const totalGain = bt.totalResult.grandTotal - bt.totalResult.grandInvested;
+  const showCombined = active.length > 1;
+
+  let rows = '';
+  bt.perFund.forEach(pf => {
+    const f = FD[pf.fund.fundIdx];
+    const gain = pf.result.grandTotal - pf.result.grandInvested;
+    rows += `<tr>
+      <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${f.color};vertical-align:middle;margin-right:6px"></span><b>${lang==='ja'?f.tag:f.tagZh}</b></td>
+      <td class="r">${pf.fund.monthly}${t.man}</td>
+      <td class="r"><b>${fmt(pf.result.grandTotal)}</b></td>
+      <td class="r" style="color:#059669">+${fmt(gain)}</td>
+      <td class="r" style="color:#4F46E5;font-weight:700">${(pf.twr*100).toFixed(2)}%</td>
+      <td class="r" style="color:#7C3AED;font-weight:700">${(pf.irr*100).toFixed(2)}%</td>
+      <td class="r" style="color:#EF4444;font-size:10px">${pf.worst.toFixed(1)}%</td>
+      <td class="r" style="color:#059669;font-size:10px">+${pf.best.toFixed(1)}%</td>
+    </tr>`;
+  });
+  if (showCombined) {
+    rows += `<tr style="background:#EEF2FF;border-top:2px solid #4F46E5">
+      <td><b style="color:#4F46E5">${t.bkd_total}</b></td>
+      <td class="r"><b>${bt.totalMonthly}${t.man}</b></td>
+      <td class="r"><b style="color:#4F46E5">${fmt(bt.totalResult.grandTotal)}</b></td>
+      <td class="r" style="color:#059669"><b>+${fmt(totalGain)}</b></td>
+      <td class="r" style="color:#4F46E5;font-weight:700">${(bt.weightedTWR*100).toFixed(2)}%<br><span style="font-size:9px;color:#94A3B8;font-weight:500">${lang==='ja'?'加重平均':'加权平均'}</span></td>
+      <td class="r" style="color:#7C3AED;font-weight:700">${(bt.totalIRR*100).toFixed(2)}%</td>
+      <td class="r" style="font-size:10px;color:#94A3B8">—</td>
+      <td class="r" style="font-size:10px;color:#94A3B8">—</td>
+    </tr>`;
+  }
+
+  let periodNote = '';
+  // 改进3: 双向提示 simYears 与 backState.period 不一致
+  if (simYears > backState.period) {
+    periodNote = `<br><span style="color:#EF4444;font-weight:600">${lang==='ja'?`※ シミュレーション期間（${simYears}年）に対し、バックテストは過去${backState.period}年分のデータとなります。`:`※ 相对设定的模拟期间（${simYears}年），回测仅展示过去${backState.period}年的数据。`}</span>`;
+  } else if (simYears < backState.period) {
+    periodNote = `<br><span style="color:#D97706;font-weight:600">${lang==='ja'?`※ バックテストは過去${backState.period}年（シミュレーション期間${simYears}年より長い）の実績を使用しています。上記結果は${backState.period}年運用した場合の試算です。`:`※ 回测使用过去${backState.period}年的实绩（长于模拟期间${simYears}年），上述结果对应${backState.period}年的运用情况。`}</span>`;
+  }
+
+  document.getElementById('back-body').innerHTML = `
+    <div class="back-inputs">
+      <label>${t.back_period}
+        <select class="gs-sel" onchange="setBackPeriod(this.value)">
+          <option value="20" ${backState.period==20?'selected':''}>${t.back_yr20}</option>
+          <option value="25" ${backState.period==25?'selected':''}>${t.back_yr25}</option>
+          <option value="30" ${backState.period==30?'selected':''}>${t.back_yr30}</option>
+          <option value="34" ${backState.period==34?'selected':''}>${t.back_yr34}</option>
+        </select></label>
+    </div>
+    <div class="scen-wrap" style="margin-bottom:12px">
+      <table class="scen">
+        <thead><tr>
+          <th>${lang==='ja'?'ファンド':'基金'}</th>
+          <th class="r">${t.lbl_monthly}</th>
+          <th class="r">${t.back_total}</th>
+          <th class="r">${t.back_gain}</th>
+          <th class="r">TWR<br><span style="font-size:8px;color:#94A3B8;font-weight:500">${lang==='ja'?'資産年率':'资产年率'}</span></th>
+          <th class="r">IRR<br><span style="font-size:8px;color:#94A3B8;font-weight:500">${lang==='ja'?'資金加重':'资金加权'}</span></th>
+          <th class="r">${t.back_worst}</th>
+          <th class="r">${t.back_best}</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="back-r-note" style="background:#FFF7ED;border:1px solid #FDE68A;padding:8px 12px;border-radius:8px;color:#92400E;margin-bottom:12px">
+      <b>TWR</b> = ${lang==='ja'?'資産自身の年率複利（市場で言う"年化"）':'资产自身的年化复利（市场所说"年化"）'}<br>
+      <b>IRR</b> = ${lang==='ja'?'あなたのDCA現金流に対する真の年率収益（資金加重）':'你的DCA现金流的真实年化收益（资金加权）'}<br>
+      ${t.back_note}（${bt.startYear}-${endYear}）${periodNote}
+    </div>
+    <div class="back-chart-wrap"><canvas id="back-chart-c"></canvas></div>`;
+
+  if (backChartInst) { backChartInst.destroy(); backChartInst = null; }
+  const canvas = document.getElementById('back-chart-c');
+  const labels = Array.from({length: backState.period}, (_,i) => bt.startYear + i);
+  const datasets = bt.perFund.map(pf => {
+    const f = FD[pf.fund.fundIdx];
+    return {
+      label: lang==='ja' ? f.tag : f.tagZh,
+      data: pf.hist,
+      backgroundColor: f.color + 'CC',
+      borderColor: f.color,
+      borderWidth: 0
+    };
+  });
+  backChartInst = new Chart(canvas, {
+    type:'bar',
+    data:{ labels, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        // Bug4修复: 单基金时图例信息冗余，仅多基金时显示
+        legend:{ display: datasets.length > 1, position:'top', labels:{font:{size:10}, boxWidth:12, padding:8}},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw>=0?'+':''}${ctx.raw}%`}}
+      },
+      scales:{
+        x:{ticks:{font:{size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:10}, grid:{display:false}},
+        y:{ticks:{font:{size:9}, callback:v=>v+'%'}, grid:{color:'rgba(100,116,139,0.07)'}}
+      }
+    }
+  });
+}
+
+// ===================================================
+// RENDER: COMPARE (Save/Load)
+// ===================================================
+function renderCompare() {
+  const t = T[lang];
+  const active = getActive();
+  if (active.length > 0 && !cachedSim) ensureCache();
+  let cmpRows = '';
+  if (savedSnaps.length === 0) {
+    cmpRows = `<div class="cmp-empty">${t.cmp_empty}</div>`;
+  } else {
+    const snapSims = savedSnaps.map(s => computeSnapSim(s));
+    const cur = active.length > 0 ? cachedSim : null;
+    const curTax = active.length > 0 ? cachedTax : null;
+    const rows = [
+      { lbl: t.cmp_total, val: r => r ? fmt(r.sim.grandTotal) : '—' },
+      { lbl: t.cmp_invested, val: r => r ? fmt(r.sim.grandInvested) : '—' },
+      { lbl: t.cmp_gain, val: r => r ? fmt(r.sim.grandTotal - r.sim.grandInvested) : '—' },
+      { lbl: t.cmp_taxsav, val: r => r ? fmt(Math.max(0, r.sim.grandTotal - r.taxSim.grandTotal)) : '—' },
+      { lbl: t.cmp_months, val: r => r && r.sim.monthsToLimit !== null ? `${r.sim.monthsToLimit}${t.month_unit}` : '∞' },
+      { lbl: t.cmp_monthly, val: r => r ? `${r.totalMonthly}${t.man}` : '—' },
+      { lbl: t.cmp_freq, val: r => r ? T[lang][`freq_${r.freq.charAt(0)}`] : '—' },
+      { lbl: t.cmp_lump, val: r => r ? `${r.lumpSum}${t.man}` : '—' },
+      { lbl: t.cmp_period, val: r => r ? `${r.years}${t.yr_unit}` : '—' }
+    ];
+    let head = `<tr><th>${t.cmp_h_item}</th><th class="curr">${t.cmp_h_curr}</th>`;
+    savedSnaps.forEach((s, i) => {
+      head += `<th>${escapeHtml(s.name)}<span class="cmp-load" onclick="loadSnap(${i})">${t.cmp_load}</span><span class="cmp-del" onclick="delSnap(${i})">${t.cmp_del}</span></th>`;
+    });
+    head += '</tr>';
+    const curRow = active.length > 0 ? { sim: cur, taxSim: curTax, totalMonthly: active.reduce((s,a)=>s+a.monthly,0), freq, lumpSum, years: simYears } : null;
+    let body = '';
+    rows.forEach(row => {
+      body += `<tr><td>${row.lbl}</td><td class="curr">${row.val(curRow)}</td>`;
+      snapSims.forEach(ss => body += `<td>${row.val(ss)}</td>`);
+      body += '</tr>';
+    });
+    cmpRows = `<div class="cmp-tbl-wrap"><table class="cmp-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  }
+  document.getElementById('compare-body').innerHTML = `
+    <div class="cmp-add-row">
+      <input type="text" class="cmp-name" id="cmp-name-inp" placeholder="${t.cmp_name_ph}">
+      <button class="cmp-btn" onclick="saveSnap()">${t.cmp_save}</button>
+    </div>${cmpRows}`;
+}
+// 改进7: 快照模拟结果缓存 —— snap 内容不变时复用旧结果，避免每次渲染对比表都重算
+function computeSnapSim(snap) {
+  // 用 ts 作为快照唯一标识（doSaveSnap 中 ts:Date.now() 不变），缓存命中直接返回
+  if (snap._cachedSim && snap._cachedKey === snap.ts) return snap._cachedSim;
+  const backup = backupState();
+  try {
+    applySnap(snap);
+    const active = getActive();
+    if (active.length === 0) return null;
+    const sim = simulate(active, simYears, nisaCap, freq, false);
+    const taxSim = simulate(active, simYears, nisaCap, freq, false, {forceAllTaxable:true});
+    const totalMonthly = active.reduce((s,a)=>s+a.monthly,0);
+    const result = { sim, taxSim, totalMonthly, freq, lumpSum, years: simYears };
+    snap._cachedSim = result;
+    snap._cachedKey = snap.ts;
+    return result;
+  } catch(e) {
+    console.warn('Snap sim failed for "'+snap.name+'":', e.message);
+    return null;
+  } finally {
+    restoreState(backup);
+  }
+}
+function backupState() {
+  return {
+    fs: JSON.parse(JSON.stringify(fs)), opts: JSON.parse(JSON.stringify(opts)),
+    stages: JSON.parse(JSON.stringify(stages)),
+    simYears, nisaCap, freq, lumpSum
+  };
+}
+function applySnap(s) {
+  const defaultOpts = {
+    inflation:{on:false, rate:2.0}, fx:{on:false, rate:0.0},
+    expense:  {on:true}, divTax:{on:true, rate:10},
+    stepup:   {on:false, rate:3.0}, stress:{on:false}
+  };
+  const snapFs = JSON.parse(JSON.stringify(s.fs || []));
+  snapFs.forEach((f, i) => {
+    if (FD[i]) {
+      if (f.quota === undefined)   f.quota   = FD[i].quotaDefault;
+      if (f.vol === undefined)     f.vol     = FD[i].volDefault;
+      if (f.monthly === undefined) f.monthly = FD[i].amtDefault;
+      if (f.rate === undefined)    f.rate    = FD[i].rateDefault;
+      if (f.enabled === undefined) f.enabled = i === 0;
+    }
+  });
+  fs = snapFs;
+  const snapOpts = JSON.parse(JSON.stringify(s.opts || {}));
+  opts = {};
+  Object.keys(defaultOpts).forEach(k => {
+    opts[k] = {...defaultOpts[k], ...(snapOpts[k] || {})};
+  });
+  stages = s.stages ? JSON.parse(JSON.stringify(s.stages)) : [];
+  simYears = s.simYears !== undefined ? s.simYears : 30;
+  nisaCap  = s.nisaCap  !== undefined ? s.nisaCap  : true;
+  freq     = s.freq || 'monthly';
+  lumpSum  = s.lumpSum || 0;
+}
+function restoreState(b) {
+  fs = b.fs; opts = b.opts; stages = b.stages || [];
+  simYears = b.simYears; nisaCap = b.nisaCap; freq = b.freq; lumpSum = b.lumpSum;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ===================================================
+// PE API - 获取/缓存/风险判定
+// ===================================================
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function loadPECache(){
+  try {
+    const raw = localStorage.getItem('nisa_pe_cache_v1');
+    if (raw) peCache = JSON.parse(raw);
+    const k = localStorage.getItem('nisa_fmp_key_v1');
+    if (k) fmpKey = k;
+  } catch(e){ peCache = {}; }
+}
+function persistPECache(){
+  try { localStorage.setItem('nisa_pe_cache_v1', JSON.stringify(peCache)); } catch(e){}
+}
+function setFmpKey(k){
+  fmpKey = (k && k.trim()) || DEFAULT_FMP_KEY;
+  try { localStorage.setItem('nisa_fmp_key_v1', fmpKey); } catch(e){}
+}
+// 获取单个股票的 PE（priceToEarningsRatio）
+async function fetchStockPE(symbol){
+  const url = `https://financialmodelingprep.com/stable/ratios?symbol=${encodeURIComponent(symbol)}&limit=1&apikey=${encodeURIComponent(fmpKey)}`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${symbol}`);
+  const data = await resp.json();
+  if (!Array.isArray(data) || data.length === 0) throw new Error(`No data for ${symbol}`);
+  // FMP 错误信息以 object 形式返回
+  if (data[0] && (data[0]['Error Message'] || data[0].error)) throw new Error(data[0]['Error Message'] || data[0].error);
+  const pe = data[0].priceToEarningsRatio;
+  if (typeof pe !== 'number' || !isFinite(pe)) throw new Error(`Invalid PE for ${symbol}`);
+  return pe;
+}
+// 拉取指定基金的 PE（基于代理股加权平均），写入缓存
+async function fetchFundPE(fundIdx){
+  const etfKey = FD_TO_ETF[fundIdx];
+  if (!etfKey) throw new Error('Fund not supported');
+  const cfg = ETF_PE_CONFIG[etfKey];
+  // 并发拉取所有代理股票的 PE
+  const results = await Promise.allSettled(cfg.proxies.map(p => fetchStockPE(p.sym).then(pe => ({sym:p.sym, w:p.w, pe}))));
+  const valid = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (valid.length === 0) {
+    // 全失败：取第一个失败的原因
+    const firstErr = results.find(r => r.status === 'rejected');
+    throw new Error(firstErr ? firstErr.reason.message : 'All proxy fetches failed');
+  }
+  // 加权平均（仅成功的部分）
+  const sumW = valid.reduce((s,v)=>s+v.w, 0);
+  const weightedPE = valid.reduce((s,v)=>s+v.pe*v.w, 0) / sumW;
+  const proxyData = {};
+  valid.forEach(v => proxyData[v.sym] = v.pe);
+  peCache[fundIdx] = { pe: weightedPE, date: todayStr(), proxyData, partial: valid.length < cfg.proxies.length };
+  persistPECache();
+  return peCache[fundIdx];
+}
+// 判定风险等级：返回 {level: 'low'|'normal'|'mid'|'high', color, label}
+function judgePERisk(pe, etfKey){
+  const cfg = ETF_PE_CONFIG[etfKey];
+  if (!cfg) return null;
+  const diff = pe - cfg.avgPE;
+  const sigma = cfg.sigma;
+  const tJa = lang==='ja';
+  if (diff < -sigma)         return { level:'low',    color:'#059669', label: tJa?'割安':'低估值'  };
+  if (diff < sigma)          return { level:'normal', color:'#2563EB', label: tJa?'適正':'正常'    };
+  if (diff < 2*sigma)        return { level:'mid',    color:'#D97706', label: tJa?'やや割高':'偏高'};
+  return { level:'high', color:'#EF4444', label: tJa?'割高(高リスク)':'高估值(高风险)' };
+}
+// 点击「获取 PE」按钮时调用
+async function refreshFundPE(fundIdx){
+  if (peLoading[fundIdx]) return;
+  peLoading[fundIdx] = true;
+  // 即时刷新 UI 显示 loading
+  updatePESection(fundIdx);
+  try {
+    await fetchFundPE(fundIdx);
+    showToast(lang==='ja' ? 'PE取得完了' : 'PE获取完成');
+  } catch(e) {
+    console.warn('PE fetch failed:', e);
+    // FMP 错误消息可能很长，截断到 80 字符
+    const msg = (e && e.message ? String(e.message) : 'unknown').slice(0, 80);
+    showToast((lang==='ja'?'PE取得失敗: ':'PE获取失败: ') + msg, 'error');
+  } finally {
+    peLoading[fundIdx] = false;
+    updatePESection(fundIdx);
+  }
+}
+// 生成基金卡片底部 PE 区域 HTML
+function renderPESection(fundIdx){
+  const etfKey = FD_TO_ETF[fundIdx];
+  if (!etfKey) return '';
+  const cfg = ETF_PE_CONFIG[etfKey];
+  const cache = peCache[fundIdx];
+  const loading = !!peLoading[fundIdx];
+  const tJa = lang==='ja';
+  const lblFetch = tJa?'PE取得':'获取PE';
+  const lblRefresh = tJa?'更新':'刷新';
+  const lblLoading = tJa?'取得中...':'获取中...';
+  let inner;
+  if (loading) {
+    inner = `<span style="color:#4F46E5;font-weight:600">${lblLoading}</span>
+      <span style="font-size:9px;color:#94A3B8">${tJa?'代表':'代表'} ${cfg.proxies.length} ${tJa?'銘柄':'股'}</span>`;
+  } else if (!cache) {
+    inner = `<span style="color:#94A3B8">PE: <b>--</b></span>
+      <span style="font-size:10px;color:#64748B">${tJa?'10年平均':'10年均值'} ≈ <b>${cfg.avgPE}</b></span>
+      <button class="pe-btn" onclick="refreshFundPE(${fundIdx})">${lblFetch}</button>`;
+  } else {
+    const risk = judgePERisk(cache.pe, etfKey);
+    const diff = cache.pe - cfg.avgPE;
+    const diffStr = (diff>=0?'+':'') + diff.toFixed(1);
+    const proxyList = Object.entries(cache.proxyData).map(([s,p]) => `${s}:${p.toFixed(1)}`).join(' / ');
+    inner = `<span>PE: <b style="color:${risk.color}">${cache.pe.toFixed(1)}</b></span>
+      <span class="pe-badge" style="background:${risk.color}1A;color:${risk.color};border:1px solid ${risk.color}">${risk.label}</span>
+      <span style="font-size:10px;color:#64748B">${tJa?'10年平均':'10年均值'} ${cfg.avgPE} <span style="color:${diff>=0?'#EF4444':'#059669'};font-weight:600">(${diffStr})</span></span>
+      <button class="pe-btn" onclick="refreshFundPE(${fundIdx})">${lblRefresh}</button>
+      <div class="pe-detail">${tJa?'データ日':'数据日'}: ${cache.date}${cache.partial?(tJa?' (一部失敗)':' (部分失败)'):''} · ${tJa?'構成':'构成'}: ${proxyList}</div>`;
+  }
+  return `<div class="pe-row" id="pe-row-${fundIdx}">${inner}</div>`;
+}
+// 仅更新某个基金卡片的 PE 区域（无需重建整个卡片）
+function updatePESection(fundIdx){
+  const row = document.getElementById(`pe-row-${fundIdx}`);
+  if (!row) return;
+  // 用 outerHTML 替换会丢失节点引用，改成读 innerHTML 重新写入
+  const newHtml = renderPESection(fundIdx);
+  if (newHtml) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = newHtml;
+    row.replaceWith(tmp.firstElementChild);
+  }
+}
+// 打开 FMP key 配置弹窗
+function openFmpKeyModal(){
+  let bg = document.getElementById('fmp-modal-bg');
+  if (bg) bg.remove();
+  const tJa = lang==='ja';
+  bg = document.createElement('div');
+  bg.id = 'fmp-modal-bg';
+  bg.className = 'fmp-modal-bg';
+  const usingDefault = fmpKey === DEFAULT_FMP_KEY;
+  bg.innerHTML = `<div class="fmp-modal">
+    <h3>${tJa?'FMP API キー設定':'FMP API Key 配置'}</h3>
+    <p>${tJa
+      ? 'PE取得には FinancialModelingPrep の無料 API を使用。<br>無料枠は 1日 250回、登録は <a href="https://site.financialmodelingprep.com/" target="_blank" style="color:#4F46E5">公式サイト</a> から。'
+      : 'PE 数据来自 FinancialModelingPrep 免费 API。<br>免费额度 250 次/天，可在 <a href="https://site.financialmodelingprep.com/" target="_blank" style="color:#4F46E5">官网</a> 注册免费 key。'}</p>
+    <input id="fmp-key-inp" type="text" placeholder="${tJa?'APIキーを入力':'输入 API Key'}" value="${escapeHtml(fmpKey)}">
+    <p style="margin-top:4px;font-size:10px;color:${usingDefault?'#D97706':'#059669'}">${usingDefault ? (tJa?'※ 現在デフォルトキー使用中（共有のため枯渇する可能性あり）':'※ 当前使用默认 key（共享，可能耗尽）') : (tJa?'✓ カスタムキー使用中':'✓ 已使用自定义 key')}</p>
+    <div class="fmp-actions">
+      <button class="fmp-reset" onclick="resetFmpKey()">${tJa?'デフォルトに戻す':'恢复默认'}</button>
+      <button class="fmp-cancel" onclick="closeFmpKeyModal()">${tJa?'キャンセル':'取消'}</button>
+      <button class="fmp-ok" onclick="saveFmpKeyFromModal()">${tJa?'保存':'保存'}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = (e) => { if (e.target === bg) closeFmpKeyModal(); };
+  const inp = document.getElementById('fmp-key-inp');
+  if (inp) {
+    inp.onkeydown = (e) => {
+      if (e.key === 'Enter') saveFmpKeyFromModal();
+      else if (e.key === 'Escape') closeFmpKeyModal();
+    };
+    setTimeout(() => { try { inp.focus(); inp.select(); } catch(e){} }, 30);
+  }
+}
+function closeFmpKeyModal(){
+  const bg = document.getElementById('fmp-modal-bg');
+  if (bg) bg.remove();
+}
+function saveFmpKeyFromModal(){
+  const inp = document.getElementById('fmp-key-inp');
+  if (!inp) return;
+  const v = inp.value.trim();
+  if (!v) { showToast(lang==='ja'?'キーを入力してください':'请输入 key', 'error'); return; }
+  setFmpKey(v);
+  closeFmpKeyModal();
+  showToast(lang==='ja'?'キー保存しました':'已保存 key');
+}
+function resetFmpKey(){
+  setFmpKey(DEFAULT_FMP_KEY);
+  closeFmpKeyModal();
+  showToast(lang==='ja'?'デフォルトキーに戻しました':'已恢复默认 key');
+}
+
+// ===================================================
+// SAVE / LOAD
+// ===================================================
+function loadSnapshots() {
+  try {
+    const raw = localStorage.getItem('nisa_snaps_v2');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      savedSnaps = arr.filter(s => s && typeof s === 'object' && s.fs && s.opts).map(s => {
+        if (!s.opts.divTax) s.opts.divTax = {on:true, rate:10};
+        if (!s.opts.expense) s.opts.expense = {on:true};
+        if (!s.opts.inflation) s.opts.inflation = {on:false, rate:2.0};
+        if (!s.opts.fx) s.opts.fx = {on:false, rate:0.0};
+        if (!s.opts.stepup) s.opts.stepup = {on:false, rate:3.0};
+        if (!s.opts.stress) s.opts.stress = {on:false};
+        else { delete s.opts.stress.year; delete s.opts.stress.drop; }  // 清理旧字段
+        if (!s.stages) s.stages = [];
+        if (s.simYears === undefined) s.simYears = 30;
+        if (s.nisaCap === undefined) s.nisaCap = true;
+        if (!s.freq) s.freq = 'monthly';
+        if (s.lumpSum === undefined) s.lumpSum = 0;
+        return s;
+      });
+    }
+  } catch(e) { console.warn('loadSnapshots failed:', e); savedSnaps = []; }
+}
+function persistSnaps() {
+  try {
+    // 改进7: 持久化时剔除运行时缓存字段 _cachedSim / _cachedKey，避免 localStorage 膨胀
+    const cleaned = savedSnaps.map(s => {
+      const {_cachedSim, _cachedKey, ...rest} = s;
+      return rest;
+    });
+    localStorage.setItem('nisa_snaps_v2', JSON.stringify(cleaned));
+  } catch(e){}
+}
+function saveSnap() {
+  const t = T[lang];
+  const inpEl = document.getElementById('cmp-name-inp');
+  const name = (inpEl && inpEl.value.trim()) || `${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString().slice(0,5)}`;
+  // 改进2: 满 5 件时给出 warn 提示，保持与 quickSaveSnap 一致
+  if (savedSnaps.length >= 5) showToast(t.quicksave_full, 'warn');
+  doSaveSnap(name);
+  if (inpEl) inpEl.value = '';
+  renderCompare();
+  showToast(t.quicksave_done.replace('{0}', name).replace('{1}', savedSnaps.length));
+}
+function doSaveSnap(name){
+  const snap = { name, ts: Date.now(), ...backupState() };
+  savedSnaps.push(snap);
+  if (savedSnaps.length > 5) savedSnaps.shift();
+  persistSnaps();
+}
+function showToast(msg, type) {
+  let toast = document.getElementById('app-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-toast';
+    toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#4F46E5;color:#fff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.18);z-index:99999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center';
+    document.body.appendChild(toast);
+  }
+  toast.style.background = type==='error' ? '#EF4444' : type==='warn' ? '#D97706' : '#4F46E5';
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+}
+function showNameModal(defaultName, onOK) {
+  const t = T[lang];
+  let overlay = document.getElementById('app-modal-overlay');
+  if (overlay) overlay.remove();
+  overlay = document.createElement('div');
+  overlay.id = 'app-modal-overlay';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.55);z-index:99998;display:flex;align-items:center;justify-content:center;padding:1rem';
+  overlay.innerHTML = `
+    <div style="background:#fff;border-radius:14px;padding:22px 24px;width:340px;max-width:100%;box-shadow:0 12px 36px rgba(0,0,0,.25)">
+      <div style="font-size:14px;font-weight:700;color:#0F172A;margin-bottom:12px">${lang==='ja'?'シナリオ名を入力':'输入场景名'}</div>
+      <input id="app-modal-input" type="text" value="${escapeHtml(defaultName)}"
+        style="width:100%;padding:8px 12px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:14px;outline:none;margin-bottom:14px"
+        autofocus>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="app-modal-cancel" style="padding:7px 16px;border:1.5px solid #E2E8F0;background:#fff;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;color:#64748B">${lang==='ja'?'キャンセル':'取消'}</button>
+        <button id="app-modal-ok" style="padding:7px 16px;border:none;background:#4F46E5;color:#fff;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer">${lang==='ja'?'保存':'保存'}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const inp = document.getElementById('app-modal-input');
+  try { inp.focus(); inp.select(); } catch(e) {}
+  const close = () => overlay.remove();
+  document.getElementById('app-modal-cancel').onclick = close;
+  document.getElementById('app-modal-ok').onclick = () => {
+    const n = inp.value.trim() || defaultName;
+    close();
+    onOK(n);
+  };
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter') { document.getElementById('app-modal-ok').click(); }
+    if (e.key === 'Escape') close();
+  };
+  overlay.onclick = (e) => { if (e.target === overlay) close(); };
+}
+
+function quickSaveSnap(){
+  const t = T[lang];
+  const active = getActive();
+  if (active.length === 0) {
+    showToast(lang==='ja'?'⚠️ ファンドを1つ以上選択してください':'⚠️ 请至少选择一支基金', 'error');
+    return;
+  }
+  ensureCache();
+  const now = new Date();
+  const defaultName = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  showNameModal(defaultName, (name) => {
+    if (savedSnaps.length >= 5) showToast(t.quicksave_full, 'warn');
+    doSaveSnap(name);
+    if (SECTIONS.compare.fold) {
+      SECTIONS.compare.fold = false;
+      document.querySelector('[data-section="compare"]').classList.remove('folded');
+    }
+    SECTIONS.compare.dirty = false;
+    renderCompare();
+    setTimeout(() => {
+      try { document.querySelector('[data-section="compare"]').scrollIntoView({behavior:'smooth', block:'start'}); } catch(e) {}
+    }, 100);
+    showToast(t.quicksave_done.replace('{0}', name).replace('{1}', savedSnaps.length));
+  });
+}
+function openCompare(){
+  if (SECTIONS.compare.fold) {
+    SECTIONS.compare.fold = false;
+    document.querySelector('[data-section="compare"]').classList.remove('folded');
+  }
+  if (SECTIONS.compare.dirty) { renderCompare(); SECTIONS.compare.dirty = false; }
+  setTimeout(() => {
+    try { document.querySelector('[data-section="compare"]').scrollIntoView({behavior:'smooth', block:'start'}); } catch(e) {}
+  }, 100);
+}
+function loadSnap(i) {
+  if (!confirm(T[lang].cmp_confirm_load)) return;
+  applySnap(savedSnaps[i]);
+  renderAll();
+}
+function delSnap(i) {
+  if (!confirm(T[lang].cmp_confirm_del)) return;
+  savedSnaps.splice(i, 1);
+  persistSnaps();
+  renderCompare();
+  showToast(lang==='ja'?'削除しました':'已删除');
+}
+
+// ===================================================
+// PRINT
+// ===================================================
+function doPrint() {
+  ensureCache();
+  const wasFolded = {};
+  Object.entries(SECTIONS).forEach(([k, s]) => {
+    wasFolded[k] = s.fold;
+    if (s.fold) {
+      s.fold = false;
+      document.querySelector(`[data-section="${k}"]`).classList.remove('folded');
+    }
+    if (s.dirty) { s.render(); s.dirty = false; }
+  });
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      Object.entries(SECTIONS).forEach(([k, s]) => {
+        s.fold = wasFolded[k];
+        document.querySelector(`[data-section="${k}"]`).classList.toggle('folded', wasFolded[k]);
+      });
+    }, 500);
+  }, 200);
+}
+
+// ===================================================
+// FUND CARDS
+// ===================================================
+function renderFundCards() {
+  const t = T[lang];
+  document.getElementById('funds-list').innerHTML = FD.map((f, i) => {
+    const s = fs[i];
+    const en = s.enabled;
+    const annualCap = s.quota==='tsumitate' ? NISA_ANNUAL_TSUMITATE : NISA_ANNUAL_GROWTH;
+    const firstYearYen = getFundFirstYearYen(i, s.monthly);
+    const over = firstYearYen > annualCap;
+    const perInvest = fmtPerInvest(s.monthly, freq);
+    const effR = effectiveRate(i, s.rate);
+    const showEff = (opts.expense.on || opts.fx.on) && Math.abs(effR - s.rate) > 0.001;
+    return `<div class="fund-card ${en ? 'on' : 'off'}" id="fc-${i}" style="--fc:${f.color};--fc-l:${f.light}">
+      <div class="fund-hd" onclick="toggleFund(${i})">
+        <input type="checkbox" class="fund-cb" ${en ? 'checked' : ''} onclick="event.stopPropagation();toggleFund(${i})">
+        <div class="fund-hd-text">
+          <div class="fund-tag">${lang==='ja' ? f.tag : f.tagZh}</div>
+          <div class="fund-name">${lang==='ja' ? f.jaName : f.zhName}</div>
+        </div></div>
+      <div class="fund-body" style="${en ? '' : 'pointer-events:none'}">
+        <div class="amt-wrap">
+          <div class="il">${t.lbl_monthly}</div>
+          <div class="amt-row">
+            <input type="number" class="amt-inp" id="amt-${i}" value="${s.monthly}" min="0" max="30" style="--fc:${f.color}" oninput="onAmt(${i},this.value)">
+            <span class="amt-unit">${t.man}</span></div>
+          <div class="presets">${f.amtPresets.map(p => `<button class="prs ${s.monthly==p?'on':''}" data-val="${p}" onclick="setAmt(${i},${p})" style="--fc:${f.color};--fc-l:${f.light}">${p}</button>`).join('')}</div>
+        </div>
+        <div class="rate-wrap">
+          <div class="il">${t.lbl_rate}<span class="fund-eff-label">${showEff?` <span class="fx-eff">${lang==='ja'?'実効':'实际'} ${effR.toFixed(2)}%</span>`:''}</span></div>
+          <div class="rate-row">
+            <input type="range" class="rate-sl" id="rsl-${i}" min="${f.rateMin}" max="${f.rateMax}" step="1" value="${s.rate}" style="--fc:${f.color}" oninput="onRate(${i},this.value)">
+            <span class="rate-val" id="rv-${i}" style="color:${f.color}">${s.rate}%</span></div>
+          <div class="rate-prs">${f.ratePresets.map(r => `<button class="rprs ${s.rate==r?'on':''}" data-val="${r}" onclick="setRate(${i},${r})" style="--fc:${f.color};--fc-l:${f.light}">${r}%</button>`).join('')}</div>
+        </div>
+        <div class="fund-extra">
+          <div class="fx-grp">
+            <div class="fx-lbl">${t.lbl_quota}</div>
+            <div class="fx-row">
+              <button class="quota-btn ${s.quota==='tsumitate'?'on':''}" style="--fc:${f.color};--fc-l:${f.light}" onclick="setQuota(${i},'tsumitate')">${t.q_tsumitate} (120万/年)</button>
+              <button class="quota-btn ${s.quota==='growth'?'on':''}" style="--fc:${f.color};--fc-l:${f.light}" onclick="setQuota(${i},'growth')">${t.q_growth} (240万/年)</button>
+            </div>
+            <div class="fx-info fund-info-text">
+              ${t.fund_invest_per}: <b>${perInvest}</b> / <b>${fmtPlain(s.monthly * 10000 * 12)}</b>${t.fund_invest_yr}
+              ${over ? `<br><span class="fx-warn">${t.annual_warn}${fmtPlain(firstYearYen-annualCap)}</span>` : ''}
+              <br><span style="font-size:9px;color:#94A3B8">${lang==='ja'?'信託報酬':'信托报酬'}: ${f.expense}% · ${lang==='ja'?'米国比重':'美国比重'}: ${f.usWeight}%</span>
+            </div>
+          </div>
+          <div class="fx-grp">
+            <div class="fx-lbl">${t.lbl_vol}</div>
+            <div class="fx-row">
+              <input type="range" class="fx-vol-sl" id="vol-${i}" min="${f.volMin}" max="${f.volMax}" step="1" value="${s.vol}" style="accent-color:${f.color}" oninput="onVol(${i},this.value)">
+              <span class="fx-vol-val" id="vv-${i}" style="color:${f.color}">${s.vol}%</span></div>
+            <div class="fx-info" style="font-size:9.5px;color:#94A3B8">${lang==='ja'?'モンテカルロ用':'蒙特卡洛用'}</div>
+          </div>
+          ${renderPESection(i)}
+        </div></div></div>`;
+  }).join('');
+}
+
+function updateFundCardLabels() {
+  FD.forEach((f, i) => {
+    const card = document.getElementById(`fc-${i}`); if (!card) return;
+    const s = fs[i];
+    const effR = effectiveRate(i, s.rate);
+    const showEff = (opts.expense.on || opts.fx.on) && Math.abs(effR - s.rate) > 0.001;
+    const lbl = card.querySelector('.fund-eff-label');
+    if (lbl) lbl.innerHTML = showEff ? ` <span class="fx-eff">${lang==='ja'?'実効':'实际'} ${effR.toFixed(2)}%</span>` : '';
+    
+    const annualCap = s.quota==='tsumitate' ? NISA_ANNUAL_TSUMITATE : NISA_ANNUAL_GROWTH;
+    const firstYearYen = getFundFirstYearYen(i, s.monthly);
+    const over = firstYearYen > annualCap;
+    const info = card.querySelector('.fund-info-text');
+    const t = T[lang];
+    if (info) {
+      info.innerHTML = `${t.fund_invest_per}: <b>${fmtPerInvest(s.monthly, freq)}</b> / <b>${fmtPlain(s.monthly * 10000 * 12)}</b>${t.fund_invest_yr}
+        ${over ? `<br><span class="fx-warn">${t.annual_warn}${fmtPlain(firstYearYen-annualCap)}</span>` : ''}
+        <br><span style="font-size:9px;color:#94A3B8">${lang==='ja'?'信託報酬':'信托报酬'}: ${f.expense}% · ${lang==='ja'?'米国比重':'美国比重'}: ${f.usWeight}%</span>`;
+    }
+  });
+}
+
+// ===================================================
+// OPTIONS UI
+// ===================================================
+function renderOpts() {
+  const t = T[lang];
+  const rows = [
+    {key:'inflation', name:t.opt_inf, desc:t.opt_inf_desc, params:[{f:'rate',step:0.5,min:0,max:10,unit:'%/'+t.yr_unit}]},
+    {key:'fx', name:t.opt_fx, desc:t.opt_fx_desc, params:[{f:'rate',step:0.5,min:-10,max:10,unit:'%/'+t.yr_unit}]},
+    {key:'expense', name:t.opt_exp, desc:t.opt_exp_desc, params:[]},
+    {key:'divTax', name:t.opt_divtax, desc:t.opt_divtax_desc, params:[{f:'rate',step:1,min:0,max:30,unit:'%'}]},
+    {key:'stepup', name:t.opt_step, desc:t.opt_step_desc, params:[{f:'rate',step:0.5,min:0,max:20,unit:'%/'+t.yr_unit}]},
+    {key:'stress', name:t.opt_str, desc:t.opt_str_desc, params:[]}  // 动态涨跌模拟：无参数，仅开关
+  ];
+  document.getElementById('opts-rows').innerHTML = rows.map(r => {
+    const o = opts[r.key], on = o.on;
+    const paramHtml = r.params.map(p =>
+      `<input type="number" class="opt-num ${on?'':'opt-num-off'}" value="${o[p.f]}" step="${p.step}" min="${p.min}" max="${p.max}"
+        title="${lang==='ja'?'値を変更すると自動的にONになります':'修改值会自动开启'}"
+        onchange="setOptParam('${r.key}','${p.f}',this.value)">
+       <span class="opt-unit">${p.unit}</span>`).join('');
+    return `<div class="opt-row ${on?'on':''}">
+      <label class="opt-toggle">
+        <input type="checkbox" class="sw-inp" ${on?'checked':''} onchange="toggleOpt('${r.key}')">
+        <span class="sw-track"></span>
+        <span class="opt-name">${r.name}</span>
+      </label>
+      <div class="opt-params">${paramHtml}</div>
+      <span class="opt-desc">${r.desc}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===================================================
+// LABELS
+// ===================================================
+function setLabels() {
+  const t = T[lang];
+  document.getElementById('hd-title').textContent = t.title;
+  document.getElementById('hd-sub').textContent = t.sub;
+  document.getElementById('lbl-funds').textContent = t.lbl_funds;
+  document.getElementById('lbl-settings').textContent = t.lbl_settings;
+  document.getElementById('lbl-yr').textContent = t.lbl_yr;
+  document.getElementById('yr-unit').textContent = t.yr_unit;
+  document.getElementById('lbl-freq').textContent = t.lbl_freq;
+  document.getElementById('freq-d').textContent = t.freq_d;
+  document.getElementById('freq-w').textContent = t.freq_w;
+  document.getElementById('freq-m').textContent = t.freq_m;
+  document.getElementById('lbl-lump').textContent = t.lbl_lump;
+  document.getElementById('lbl-lump-unit').textContent = t.lbl_lump_unit;
+  document.getElementById('lbl-cap').textContent = t.lbl_cap;
+  document.getElementById('lbl-result').textContent = t.lbl_result;
+  document.getElementById('lbl-chart').textContent = t.lbl_chart;
+  document.getElementById('lbl-scen').textContent = t.lbl_scen;
+  document.getElementById('lbl-mc').textContent = t.lbl_mc;
+  document.getElementById('lbl-opts').textContent = t.lbl_opts;
+  document.getElementById('lbl-opts-tip').textContent = t.lbl_opts_tip;
+  document.getElementById('lbl-gs').textContent = t.lbl_gs;
+  document.getElementById('lbl-wd').textContent = t.lbl_wd;
+  document.getElementById('lbl-yearly').textContent = t.lbl_yearly;
+  document.getElementById('lbl-sens').textContent = t.lbl_sens;
+  document.getElementById('lbl-back').textContent = t.lbl_back;
+  document.getElementById('lbl-compare').textContent = t.lbl_compare;
+  document.getElementById('lbl-stages').textContent = t.lbl_stages;
+  document.getElementById('stages-meta').textContent = t.stages_meta;
+  document.getElementById('lbl-print').textContent = t.lbl_print;
+  document.getElementById('lbl-quicksave').textContent = t.lbl_quicksave;
+  document.getElementById('lbl-quickcmp').textContent = t.lbl_quickcmp;
+  const apikeyLbl = document.getElementById('lbl-apikey'); if (apikeyLbl) apikeyLbl.textContent = t.lbl_apikey;
+  document.getElementById('yr-val').innerHTML = `${simYears}<span style="font-size:12px;font-weight:400" id="yr-unit">${t.yr_unit}</span>`;
+  // Bug1修复: 使用变量 nisaCap 而非 DOM 当前值，避免 renderAll 中执行顺序导致快照加载后文字与实际状态不同步
+  const st = document.getElementById('cap-st');
+  st.textContent = nisaCap ? t.cap_on : t.cap_off;
+  st.className = 'sw-status ' + (nisaCap ? 'sw-on' : 'sw-off');
+  document.getElementById('note-box').textContent = t.note;
+}
+
+// ===================================================
+// EVENT HANDLERS
+// ===================================================
+function setLang(l){
+  lang = l;
+  document.getElementById('btn-ja').classList.toggle('on', l==='ja');
+  document.getElementById('btn-zh').classList.toggle('on', l==='zh');
+  renderAll();
+}
+function toggleFund(i){ fs[i].enabled = !fs[i].enabled; renderFundCards(); invalidateCache(); scheduleRender(); }
+function onAmt(i,v){
+  const val = Math.max(0, Math.min(30, parseInt(v)||0));
+  fs[i].monthly = val;
+  const inp = document.getElementById(`amt-${i}`);
+  if(inp) inp.value = val; // Synchronize bounded UI value
+  updateFundCardLabels();
+  document.querySelectorAll(`#fc-${i} .prs`).forEach(btn => btn.classList.toggle('on', parseInt(btn.dataset.val) === val));
+  invalidateCache(); scheduleRender();
+}
+function setAmt(i,v){
+  fs[i].monthly = v;
+  const inp = document.getElementById(`amt-${i}`); if (inp) inp.value = v;
+  updateFundCardLabels();
+  document.querySelectorAll(`#fc-${i} .prs`).forEach(btn => btn.classList.toggle('on', parseInt(btn.dataset.val) === v));
+  invalidateCache(); scheduleRender();
+}
+function onRate(i,v){
+  // Bug2修复: 使用每支基金各自的 rateMin/rateMax，而非写死 3-20
+  const f = FD[i];
+  const val = Math.max(f.rateMin, Math.min(f.rateMax, parseInt(v)||f.rateMin));
+  fs[i].rate = val;
+  const el = document.getElementById(`rsl-${i}`); if(el) el.value = val;
+  document.getElementById(`rv-${i}`).textContent = val + '%';
+  document.querySelectorAll(`#fc-${i} .rprs`).forEach(btn => btn.classList.toggle('on', parseInt(btn.dataset.val) === val));
+  updateFundCardLabels();
+  invalidateCache(); scheduleRender();
+}
+function setRate(i,v){
+  fs[i].rate = v;
+  document.getElementById(`rsl-${i}`).value = v;
+  document.getElementById(`rv-${i}`).textContent = v + '%';
+  document.querySelectorAll(`#fc-${i} .rprs`).forEach(btn => btn.classList.toggle('on', parseInt(btn.dataset.val) === v));
+  updateFundCardLabels();
+  invalidateCache(); scheduleRender();
+}
+function onVol(i,v){
+  // Bug2修复: 使用每支基金各自的 volMin/volMax
+  const f = FD[i];
+  const val = Math.max(f.volMin, Math.min(f.volMax, parseInt(v)||f.volMin));
+  fs[i].vol = val;
+  const el = document.getElementById(`vol-${i}`); if(el) el.value = val;
+  document.getElementById(`vv-${i}`).textContent = val + '%';
+  invalidateCache(); scheduleRender();
+}
+function setQuota(i, q){
+  fs[i].quota = q;
+  document.querySelectorAll(`#fc-${i} .quota-btn`).forEach((btn, idx) => btn.classList.toggle('on', (idx===0 && q==='tsumitate') || (idx===1 && q==='growth')));
+  updateFundCardLabels();
+  invalidateCache(); scheduleRender();
+}
+function setFreq(f){
+  freq = f;
+  ['monthly','weekly','daily'].forEach(k => document.getElementById({monthly:'freq-m',weekly:'freq-w',daily:'freq-d'}[k]).classList.toggle('on', k===f));
+  updateFundCardLabels();
+  invalidateCache(); scheduleRender();
+}
+function onYrChange(v){
+  simYears = parseInt(v);
+  document.getElementById('yr-val').innerHTML = `${v}<span style="font-size:12px;font-weight:400" id="yr-unit">${T[lang].yr_unit}</span>`;
+  invalidateCache(); scheduleRender();
+}
+function onLump(v){
+  lumpSum = Math.max(0, Math.min(1800, parseFloat(v) || 0));
+  updateFundCardLabels(); // Reflect lump changes on over-limit text immediately
+  invalidateCache(); scheduleRender();
+}
+function toggleCap(){
+  nisaCap = document.getElementById('nisa-cap-cb').checked;
+  const t = T[lang]; const st = document.getElementById('cap-st');
+  st.textContent = nisaCap ? t.cap_on : t.cap_off;
+  st.className = 'sw-status ' + (nisaCap ? 'sw-on' : 'sw-off');
+  invalidateCache(); scheduleRender();
+}
+function toggleOpt(key){
+  opts[key].on = !opts[key].on;
+  // 切换动态涨跌 ON 时生成新种子，让用户每次切换都看到不同的随机样本
+  if (key === 'stress' && opts[key].on) {
+    opts.stress.seed = (Math.random() * 0x7FFFFFFF) | 0 || 1;
+  }
+  renderOpts();
+  invalidateCache(); scheduleRender();
+}
+// 动态涨跌模拟下「重新随机」按钮：换新种子但不关闭开关
+function reseedDynamic(){
+  opts.stress.seed = (Math.random() * 0x7FFFFFFF) | 0 || 1;
+  invalidateCache(); scheduleRender();
+  showToast(lang==='ja'?'新しい乱数で再シミュレーション':'已使用新随机种子重新模拟');
+}
+function setOptParam(key, field, v){
+  opts[key][field] = parseFloat(v) || 0;
+  if (!opts[key].on) {
+    opts[key].on = true;
+    const optKeys = ['inflation','fx','expense','divTax','stepup','stress'];
+    const idx = optKeys.indexOf(key);
+    const rows = document.querySelectorAll('.opt-row');
+    if (idx >= 0 && rows[idx]) {
+      rows[idx].classList.add('on');
+      const cb = rows[idx].querySelector('input[type=checkbox]');
+      if (cb) cb.checked = true;
+      rows[idx].querySelectorAll('.opt-num-off').forEach(n => n.classList.remove('opt-num-off'));
+    }
+  }
+  invalidateCache(); scheduleRender();
+}
+function setGSAmt(v){ goalSeekState.amount = parseFloat(v) || 0; SECTIONS.gs.dirty=true; if(!SECTIONS.gs.fold) renderGoalSeek(); }
+function setGSUnit(v){ goalSeekState.unit = v; SECTIONS.gs.dirty=true; if(!SECTIONS.gs.fold) renderGoalSeek(); }
+function setGSYr(v){ goalSeekState.years = Math.max(1, Math.min(50, parseInt(v)||1)); SECTIONS.gs.dirty=true; if(!SECTIONS.gs.fold) renderGoalSeek(); }
+
+function setWdRate(v){ wdState.rate = parseFloat(v) || 0; if(!SECTIONS.wd.fold) renderWithdrawal(); }
+function setWdYr(v){ wdState.years = Math.max(1, parseInt(v)||1); if(!SECTIONS.wd.fold) renderWithdrawal(); }
+function setWdRet(v){ wdState.ret = parseFloat(v) || 0; if(!SECTIONS.wd.fold) renderWithdrawal(); }
+function setWdVol(v){ wdState.vol = Math.max(0, Math.min(40, parseFloat(v) || 0)); if(!SECTIONS.wd.fold) renderWithdrawal(); }
+function setWdInfAdj(v){ wdState.infadj = v; if(!SECTIONS.wd.fold) renderWithdrawal(); }
+function setWdMC(v){ wdState.useMC = v; if(!SECTIONS.wd.fold) renderWithdrawal(); }
+function setBackPeriod(v){ backState.period = parseInt(v); renderBacktest(); }
+
+// ===================================================
+// MAIN
+// ===================================================
+function renderAll(){
+  // Bug1修复: 先同步 DOM 中的设置控件状态，再调用 setLabels（确保读取的 DOM 值与变量一致）
+  document.getElementById('lump-inp').value = lumpSum;
+  document.getElementById('yr-sl').value = simYears;
+  document.getElementById('nisa-cap-cb').checked = nisaCap;
+  setLabels();
+  renderOpts();
+  renderFundCards();
+  ['monthly','weekly','daily'].forEach(k => document.getElementById({monthly:'freq-m',weekly:'freq-w',daily:'freq-d'}[k]).classList.toggle('on', k===freq));
+  invalidateCache();
+  scheduleRender(0);
+}
+
+loadSnapshots();
+loadPECache();
+renderAll();
+</script>
+</body>
+</html>
